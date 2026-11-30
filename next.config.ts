@@ -18,6 +18,18 @@ const backendSources = supabaseOrigin
   ? ` ${supabaseOrigin} ${supabaseOrigin.replace(/^http/, "ws")}`
   : "";
 
+// Error reports go straight to the Sentry ingest host named in the DSN, and
+// only when a DSN is set (see src/lib/monitoring).
+const sentryDsn = process.env.NEXT_PUBLIC_SENTRY_DSN ?? "";
+const sentryOrigin = (() => {
+  try {
+    const url = new URL(sentryDsn);
+    return url.protocol === "https:" ? url.origin : "";
+  } catch {
+    return "";
+  }
+})();
+
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
@@ -25,7 +37,7 @@ const contentSecurityPolicy = [
   // Members' photos are private files served by the Supabase project.
   `img-src 'self' blob: data:${supabaseOrigin ? ` ${supabaseOrigin}` : ""}`,
   "font-src 'self'",
-  `connect-src 'self'${backendSources}${isDev ? " ws: wss:" : ""}`,
+  `connect-src 'self'${backendSources}${sentryOrigin ? ` ${sentryOrigin}` : ""}${isDev ? " ws: wss:" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -62,4 +74,34 @@ const config: NextConfig = {
     ];
   },
 };
-export default config;
+// Without a DSN the config is returned untouched and the Sentry build plugin
+// is never loaded. Source maps are uploaded only when SENTRY_AUTH_TOKEN (with
+// SENTRY_ORG and SENTRY_PROJECT) is set; otherwise that step is skipped.
+export default async function nextConfig(): Promise<NextConfig> {
+  if (!sentryDsn) return config;
+  const { withSentryConfig } = await import("@sentry/nextjs/config");
+  const authToken = process.env.SENTRY_AUTH_TOKEN;
+  return withSentryConfig(
+    {
+      ...config,
+      // The browser bundle cannot read server variables; pass the name on.
+      env: { SENTRY_ENVIRONMENT: process.env.SENTRY_ENVIRONMENT ?? "" },
+    },
+    {
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      authToken,
+      sourcemaps: { disable: !authToken },
+      release: { create: Boolean(authToken) },
+      telemetry: false,
+      silent: !process.env.CI,
+      suppressOnRouterTransitionStartWarning: true,
+      bundleSizeOptimizations: {
+        excludeDebugStatements: true,
+        excludeReplayIframe: true,
+        excludeReplayShadowDom: true,
+        excludeReplayWorker: true,
+      },
+    },
+  );
+}

@@ -1,6 +1,7 @@
 "use client"; // Error boundaries must be Client Components
 
 import { useEffect } from "react";
+import { captureError } from "@/lib/monitoring";
 import { BACKUP_KEY, STORAGE_KEY } from "@/lib/store";
 
 /**
@@ -17,6 +18,7 @@ export default function ErrorPage({
 }) {
   useEffect(() => {
     console.error(error);
+    captureError(error);
   }, [error]);
   const isRemote = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&

@@ -107,7 +107,8 @@ Reference migrations to copy patterns from:
   value in `.env.example`. Never commit `.env*` files, keys, tokens or real
   project URLs with credentials.
 - Anything prefixed `NEXT_PUBLIC_` is shipped to every browser. Only the
-  Supabase URL and publishable key may use it. The service-role key never
+  Supabase URL and publishable key and the Sentry DSN (public by design) may
+  use it. The service-role key never
   enters `src/`; server-only secrets are read in route handlers or Edge Functions.
 - Third-party keys (email, translation model) stay in that service's secret
   store or a Supabase Edge Function secret.

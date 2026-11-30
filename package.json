@@ -24,6 +24,7 @@
     "lab": "node lab/build.mjs"
   },
   "dependencies": {
+    "@sentry/nextjs": "^11.20.0",
     "@supabase/supabase-js": "^2.119.0",
     "motion": "^12.0.0",
     "next": "^16.4.6",

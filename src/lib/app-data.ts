@@ -13,8 +13,10 @@ import { initialState, useAppState, type AppState } from "./store";
 import type { Profile } from "./types";
 import { getClient, isRemote } from "./backend/client";
 import { appDataFromSnapshot, type AppData } from "./backend/mapping";
+import { captureError } from "./monitoring";
 import {
   applyOperation,
+  BackendError,
   clearSessionCache,
   deleteAccount,
   loadModeration,
@@ -24,6 +26,16 @@ import {
   type ReportRow,
 } from "./backend/remote";
 import { diffState, enqueue, type Operation } from "./backend/sync";
+
+/**
+ * Sends a database failure to error tracking: only the step and the server's
+ * error code, never its text. Network drops and other expected errors are not
+ * reported. The screen still shows its own generic message.
+ */
+function reportFailure(error: unknown) {
+  if (error instanceof BackendError)
+    captureError(error, { operation: error.operation, code: error.code });
+}
 
 export type SignUpResult = "signed-in" | "confirm-email" | "exists" | "failed";
 export interface Account {
@@ -151,7 +163,8 @@ function useRemoteData(): AppDataSource {
       current.current = next;
       setData(next);
       setLoaded(true);
-    } catch {
+    } catch (error) {
+      reportFailure(error);
       if (userId.current === id) setSaveFailed(true);
     }
   }, [client]);
@@ -170,7 +183,8 @@ function useRemoteData(): AppDataSource {
           operation,
           current.current.matchIds,
         );
-      } catch {
+      } catch (error) {
+        reportFailure(error);
         failed = true;
       }
     }
@@ -201,7 +215,8 @@ function useRemoteData(): AppDataSource {
     try {
       const loadedReports = await loadModeration(client);
       if (userId.current === targetUser) setReports(loadedReports);
-    } catch {
+    } catch (error) {
+      reportFailure(error);
       if (userId.current === targetUser) setReports(null);
     }
   }, [client]);
@@ -280,7 +295,8 @@ function useRemoteData(): AppDataSource {
         review: async (report, outcome, suspend) => {
           try {
             await reviewReport(client, report, outcome, suspend);
-          } catch {
+          } catch (error) {
+            reportFailure(error);
             return false;
           }
           await loadReports();
@@ -325,7 +341,8 @@ function useRemoteData(): AppDataSource {
             targetId,
             Object.values(current.current.matchIds),
           );
-        } catch {
+        } catch (error) {
+          reportFailure(error);
           return false;
         }
         // The account is gone, so only this device's session is left to clear.

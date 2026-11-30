@@ -66,6 +66,18 @@ function Notice() {
             <Text>{t(section.body)}</Text>
           </section>
         ))}
+        {process.env.NEXT_PUBLIC_SENTRY_DSN && (
+          <section className={s.section}>
+            <Heading level={2} size="lg">
+              {t("Error reports")}
+            </Heading>
+            <Text>
+              {t(
+                "When something breaks, a short technical report (what failed and where, without your messages, profile text or contact details) goes to Sentry, our error tracking service, so we can fix it.",
+              )}
+            </Text>
+          </section>
+        )}
         <Text>
           <TextLink href="/">{t("Back to RoomPair")}</TextLink>
         </Text>

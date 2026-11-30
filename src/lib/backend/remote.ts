@@ -32,10 +32,39 @@ type Result = {
   error: { message: string; code?: string } | null;
 };
 
+/**
+ * A failed request, named by the step that failed and the server's error code
+ * (Postgres SQLSTATE, PostgREST code or Storage status). The server's text is
+ * left out because it can quote the data that was sent.
+ */
+export class BackendError extends Error {
+  name = "BackendError";
+  constructor(
+    readonly operation: string,
+    readonly code: string,
+  ) {
+    super(`${operation} failed (${code})`);
+  }
+}
+
+function failure(
+  operation: string,
+  error: { code?: unknown; statusCode?: unknown; status?: unknown },
+) {
+  const code = String(error.code ?? error.statusCode ?? error.status ?? "");
+  return new BackendError(
+    operation,
+    /^[\w.-]{1,24}$/.test(code) ? code : "unknown",
+  );
+}
+
 /** Unwraps a query result; a rejected or failed request becomes an exception. */
-async function rows<T>(query: PromiseLike<Result>): Promise<T[]> {
+async function rows<T>(
+  query: PromiseLike<Result>,
+  operation = "read",
+): Promise<T[]> {
   const { data, error } = await query;
-  if (error) throw new Error(error.message);
+  if (error) throw failure(operation, error);
   return (data ?? []) as T[];
 }
 
@@ -102,7 +131,7 @@ export async function loadSnapshot(
   const me: ProfileRow = { ...rawMe, ...(filterRows[0] ?? {}) };
   // Read last: it also moves the shown age on after a birthday.
   const { data: birthDate, error } = await client.rpc("my_birth_date");
-  if (error) throw new Error(error.message);
+  if (error) throw failure("readBirthDate", error);
   savedBirthDate = typeof birthDate === "string" ? birthDate : null;
   return {
     userId,
@@ -174,7 +203,7 @@ async function sign(client: SupabaseClient, bucket: string, paths: string[]) {
   const { data, error } = await client.storage
     .from(bucket)
     .createSignedUrls(wanted, LINK_SECONDS);
-  if (error) throw new Error(error.message);
+  if (error) throw failure("signPhotos", error);
   for (const item of data ?? [])
     if (item.path && item.signedUrl) remember(bucket, item.path, item.signedUrl);
 }
@@ -226,7 +255,7 @@ async function upload(
   const { error } = await client.storage
     .from(bucket)
     .upload(path, blob, { contentType: blob.type });
-  if (error) throw new Error(error.message);
+  if (error) throw failure("uploadPhoto", error);
   // Keep showing the local copy; no need to download what was just sent.
   remember(bucket, path, dataUrl);
   return path;
@@ -260,7 +289,7 @@ async function filesIn(client: SupabaseClient, bucket: string, folder: string) {
     const { data, error } = await client.storage
       .from(bucket)
       .list(folder, { limit: pageSize, offset });
-    if (error) throw new Error(error.message);
+    if (error) throw failure("listPhotos", error);
     const items = data ?? [];
     for (const file of items) if (file.name) all.push(`${folder}/${file.name}`);
     if (items.length < pageSize) break;
@@ -309,7 +338,7 @@ export async function deleteAccount(
   const own = await filesIn(client, PROFILE_PHOTOS, userId);
   if (own.length) {
     const { error } = await client.storage.from(PROFILE_PHOTOS).remove(own);
-    if (error) throw new Error(error.message);
+    if (error) throw failure("removePhotos", error);
   }
   // Collect all chat photos owned by this member, including from past matches.
   const chatPaths = new Set<string>();
@@ -332,7 +361,7 @@ export async function deleteAccount(
   const { error } = await client.rpc("delete_account", {
     expected_user: userId,
   });
-  if (error) throw new Error(error.message);
+  if (error) throw failure("deleteAccount", error);
 }
 
 // ---------------------------------------------------------------------------
@@ -373,7 +402,7 @@ export async function reviewReport(
     outcome,
     suspend,
   });
-  if (error) throw new Error(error.message);
+  if (error) throw failure("reviewReport", error);
 }
 
 // ---------------------------------------------------------------------------
@@ -388,10 +417,10 @@ async function updateOrInsert(
   update: PromiseLike<Result>,
   insert: () => PromiseLike<{ error: { message: string; code?: string } | null }>,
 ) {
-  const updated = await rows<unknown>(update);
+  const updated = await rows<unknown>(update, "update");
   if (updated.length) return;
   const { error } = await insert();
-  if (error && error.code !== "23505") throw new Error(error.message);
+  if (error && error.code !== "23505") throw failure("insert", error);
 }
 
 async function matchIdFor(
@@ -428,7 +457,7 @@ export async function applyOperation(
   ) => {
     const { error } = await query;
     if (error && !(ignoreDuplicate && error.code === "23505"))
-      throw new Error(error.message);
+      throw failure(operation.type, error);
   };
   switch (operation.type) {
     case "saveProfile": {

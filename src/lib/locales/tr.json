@@ -960,5 +960,7 @@
   "Member": "Üye",
   "About this pilot": "Bu pilot hakkında",
   "RoomPair is an early-stage school project. Your profile, likes, matches and messages are saved to your account. Demo profiles in Riga are fictional presentation data.": "RoomPair erken aşama bir okul projesidir. Profilin, beğenilerin, eşleşmelerin ve mesajların hesabına kaydedilir. Riga'daki demo profiller kurgusal sunum verileridir.",
-  "Name your room": "Odana bir başlık ver"
+  "Name your room": "Odana bir başlık ver",
+  "Error reports": "Hata raporları",
+  "When something breaks, a short technical report (what failed and where, without your messages, profile text or contact details) goes to Sentry, our error tracking service, so we can fix it.": "Bir şey bozulduğunda kısa bir teknik rapor (neyin nerede bozulduğu; mesajların, profil metnin ve iletişim bilgilerin olmadan) düzeltebilmemiz için hata takip hizmetimiz Sentry'ye gider."
 }
