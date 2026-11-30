@@ -23,3 +23,16 @@ All UI is built from `src/design-system` — see `src/design-system/README.md` a
 ## Translations
 
 - At the end of every change run `npm run i18n:sync` (or at least `npm run i18n:check`) and commit the tr.json updates.
+
+## Security and database
+
+The database is the security boundary. Full rules: `.claude/skills/roompair-security/SKILL.md`; workflow and checks: `.claude/skills/roompair-workflow/SKILL.md`.
+
+- Never edit an applied migration; add a new timestamped file in `supabase/migrations/` and keep destructive or data-changing steps in their own PR.
+- Every table has row level security; grants are revoked first and granted back per column; server-owned columns (`verified`, `is_demo`, report `status`, ids, timestamps) are never client-writable.
+- Every function sets `search_path = ''`; `security definer` functions check the caller themselves; execute is revoked from `public, anon` and granted to `authenticated`.
+- Internal tables and helpers live in the `private` schema.
+- Every database change adds allow and deny cases to `supabase/tests/policies.sql`; run `npm run test:db`.
+- Secrets come only from environment variables; `NEXT_PUBLIC_*` values are public. Errors and logs never expose internals or personal data.
+- A new third-party origin must be added to the CSP in `next.config.ts`.
+- Nothing is run against the hosted Supabase project or Vercel without explicit human approval.
