@@ -82,10 +82,28 @@ specimen: **/design-system#motion**):
 - **`Reveal`**: a block rises in whenever its `id` changes.
 - **Press:** pressables sink with `--control-press` / `--control-shadow-active`
   and animate with `--transition-press`.
-- **Tokens:** `--duration-fast|base|slow|page`, `--ease-standard|exit|page`,
-  `--motion-distance-page|rise`, `--stagger-step`, `--stagger-max`.
-  `prefers-reduced-motion` sets the durations and the stagger step to 0;
-  the app also wraps motion/react in `MotionConfig reducedMotion="user"`.
+- **Springs:** motion/react code never hard-codes stiffness or durations.
+  `motionTokens()` reads the tokens (seconds, bezier arrays, and springs as
+  `settle` / `pop`), `springTransition(tk.pop, delay)` turns a spring token
+  into a transition (instant when its duration is 0).
+- **Swipe deck (`SwipeHero`):** a card dragged past the edge keeps its
+  release speed; one decided by a button or key leans back, then is thrown
+  (`--duration-throw`, `--ease-throw`); the next card waits underneath at
+  `--motion-scale-deal` / `--motion-distance-deal`, rises as the top card is
+  dragged, and is dealt up from exactly that pose; on undo the top card sinks
+  back into the deck and the undone one returns from the side it left on.
+- **Celebrations** (match confetti, heart beat, typing dots) use
+  `--duration-celebrate` and `--ease-fall` (gravity). Animate `transform` /
+  `opacity` (or the `translate` / `rotate` / `scale` properties) only.
+- **Tokens:** `--duration-fast|base|slow|page|throw|celebrate`,
+  `--ease-standard|exit|page|throw|fall`, `--spring-settle|pop-duration|bounce`,
+  `--motion-distance-page|rise|deal`, `--motion-scale-deal`, `--stagger-step`,
+  `--stagger-max`. `prefers-reduced-motion` sets every duration and the
+  stagger step to 0; the app also wraps motion/react in
+  `MotionConfig reducedMotion="user"`. Card sets bouncier springs.
+- **No Lottie / Rive:** animation files bake their colours in and would not
+  follow the eight palettes or dark mode, and their players add 50–150 kB.
+  Motion here is code (motion/react, CSS, SVG/CSS shapes) driven by tokens.
 
 ## Core and languages
 

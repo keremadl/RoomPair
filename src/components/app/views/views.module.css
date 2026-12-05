@@ -329,31 +329,67 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+/* A message that arrives while the conversation is open pops out of its
+   tail corner (theirs bottom left, yours bottom right); its time fades in. */
+.messageRow[data-new] .bubble,
+.typing {
+  animation: bubble-in var(--duration-slow) var(--ease-page) backwards;
+  transform-origin: 0% 100%;
+}
+.messageRow[data-new][data-mine="true"] .bubble {
+  transform-origin: 100% 100%;
+}
+.messageRow[data-new] .sent {
+  animation: fade-in var(--duration-slow) var(--ease-standard) backwards;
+  animation-delay: var(--duration-fast);
+}
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    scale: 0.5;
+    translate: 0 var(--motion-distance-rise);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Typing: a small bubble of their colour with three dots taking turns. */
 .typing {
   display: flex;
+  align-self: flex-start;
   gap: var(--space-1);
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-3);
+  border: var(--control-border-width) solid
+    var(--surface-border, var(--color-border-strong));
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
 }
 .typing span {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: var(--radius-full);
   background: var(--color-text-subtle);
-  animation: dot 1s infinite ease-in-out;
+  animation: dot calc(var(--duration-celebrate) * 1.4) var(--ease-standard)
+    infinite;
 }
 .typing span:nth-child(2) {
-  animation-delay: 0.15s;
+  animation-delay: calc(var(--duration-celebrate) * 0.15);
 }
 .typing span:nth-child(3) {
-  animation-delay: 0.3s;
+  animation-delay: calc(var(--duration-celebrate) * 0.3);
 }
 @keyframes dot {
   0%,
+  60%,
   100% {
-    opacity: 0.3;
+    opacity: 0.4;
+    translate: 0 0;
   }
-  50% {
+  30% {
     opacity: 1;
+    translate: 0 calc(var(--motion-distance-rise) * -0.6);
   }
 }
 @media (prefers-reduced-motion: reduce) {

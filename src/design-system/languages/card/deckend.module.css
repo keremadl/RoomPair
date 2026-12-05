@@ -14,6 +14,15 @@
   background: var(--color-surface-sunken);
   color: var(--color-text);
   text-align: center;
+  /* Comes up from the deck like the next card would have. */
+  animation: slot-in var(--duration-page) var(--ease-page) backwards;
+}
+@keyframes slot-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance-deal))
+      scale(var(--motion-scale-deal));
+  }
 }
 
 /* The last faces, fanned like a hand of cards */
@@ -37,21 +46,55 @@
   box-shadow: var(--press-shadow, var(--shadow-md));
   transform-origin: 50% 100%;
 }
+/* Fanned with translate / rotate (not transform), so the deal below can
+   start every card from the middle of the hand and spread them out. */
 .hand[data-count="3"] img[data-i="0"] {
-  transform: translateX(-2.6rem) rotate(-14deg);
+  translate: -2.6rem 0;
+  rotate: -14deg;
 }
 .hand[data-count="3"] img[data-i="1"] {
   z-index: 1;
-  transform: translateY(-0.4rem);
+  translate: 0 -0.4rem;
 }
 .hand[data-count="3"] img[data-i="2"] {
-  transform: translateX(2.6rem) rotate(14deg);
+  translate: 2.6rem 0;
+  rotate: 14deg;
 }
 .hand[data-count="2"] img[data-i="0"] {
-  transform: translateX(-1.5rem) rotate(-9deg);
+  translate: -1.5rem 0;
+  rotate: -9deg;
 }
 .hand[data-count="2"] img[data-i="1"] {
-  transform: translateX(1.5rem) rotate(9deg);
+  translate: 1.5rem 0;
+  rotate: 9deg;
+}
+/* The hand is dealt: the cards rise together from below, then fan out
+   one after another with a little overshoot. */
+.hand img {
+  animation:
+    deal-rise var(--duration-page) var(--ease-standard) backwards,
+    deal-fan var(--duration-slow) var(--ease-page) backwards;
+  animation-delay:
+    0ms,
+    calc(var(--duration-page) * 0.6 + var(--stagger-step) * 2 * var(--i, 0));
+}
+.hand img[data-i="1"] {
+  --i: 1;
+}
+.hand img[data-i="2"] {
+  --i: 2;
+}
+@keyframes deal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance-page)) scale(0.85);
+  }
+}
+@keyframes deal-fan {
+  from {
+    translate: 0 0;
+    rotate: 0deg;
+  }
 }
 /* No faces (nobody fits): one empty, dashed card */
 .blank {
@@ -59,7 +102,7 @@
     var(--surface-border, var(--color-border-strong));
   background: var(--color-surface);
   box-shadow: none;
-  transform: rotate(-6deg);
+  rotate: -6deg;
 }
 
 .title {

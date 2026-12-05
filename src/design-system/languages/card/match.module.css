@@ -103,6 +103,72 @@
   width: 1.9rem;
   height: 1.9rem;
 }
+/* After landing, the heart keeps a slow, quiet beat. */
+.beat {
+  display: grid;
+  place-items: center;
+  animation: beat calc(var(--duration-celebrate) * 2.4) var(--ease-standard)
+    calc(var(--duration-celebrate) * 1.5) infinite;
+}
+@keyframes beat {
+  0%,
+  40%,
+  100% {
+    scale: 1;
+  }
+  10% {
+    scale: 1.18;
+  }
+  22% {
+    scale: 0.96;
+  }
+  30% {
+    scale: 1.08;
+  }
+}
+
+/* Where the cards touch: a shock ring and a burst of confetti, from the
+   heart's centre. Only rendered when motion is allowed. */
+.shock,
+.confetti {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  z-index: 1;
+  pointer-events: none;
+}
+.shock {
+  width: 6rem;
+  height: 6rem;
+  margin: -3rem 0 0 -3rem;
+  border: 3px solid var(--xp, var(--color-accent));
+  border-radius: var(--radius-full);
+}
+.confetti {
+  width: 0.875rem;
+  height: 0.875rem;
+  margin: -0.4375rem 0 0 -0.4375rem;
+  background: var(--xp, var(--color-accent));
+}
+.confetti[data-tone="1"] {
+  background: var(--match-fg);
+}
+.confetti[data-tone="2"] {
+  background: var(--color-accent);
+}
+.confetti[data-kind="strip"] {
+  width: 0.5rem;
+  height: 1.2rem;
+  margin: -0.6rem 0 0 -0.25rem;
+  border-radius: var(--radius-sm);
+}
+.confetti[data-kind="dot"] {
+  border-radius: var(--radius-full);
+}
+/* A petal: round on three corners */
+.confetti[data-kind="petal"] {
+  border-radius: var(--radius-full) var(--radius-full) 0 var(--radius-full);
+}
 .spark {
   position: absolute;
   z-index: 2;

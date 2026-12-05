@@ -13,7 +13,8 @@ import {
   MessageCircle,
   Smile,
 } from "@/design-system/icons";
-import { Toast, TopBar } from "@/design-system";
+import { motion } from "motion/react";
+import { Toast, TopBar, motionTokens, springTransition } from "@/design-system";
 import {
   defaultLanguage,
   directionFontVariables,
@@ -67,6 +68,8 @@ export function AppShell({
 }) {
   const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
+  // The highlight of the current page slides to the new one.
+  const slide = springTransition(motionTokens().settle);
   // The page around the shell (overscroll, native controls) follows too.
   useEffect(() => {
     const html = document.documentElement;
@@ -133,9 +136,22 @@ export function AppShell({
                 aria-current={view === id ? "page" : undefined}
                 onClick={() => onNavigate(id)}
               >
+                {view === id && (
+                  <motion.span
+                    layoutId="side-current"
+                    className={s.sidePill}
+                    transition={slide}
+                    aria-hidden="true"
+                  />
+                )}
                 <Icon aria-hidden="true" />
-                <span>{label}</span>
-                {!!count && <span className={s.count}>{count}</span>}
+                <span className={s.sideLabel}>{label}</span>
+                {!!count && (
+                  // Re-keyed by the number, so a new like bumps the badge.
+                  <span key={count} className={s.count}>
+                    {count}
+                  </span>
+                )}
               </button>
             ))}
           </nav>
@@ -162,11 +178,23 @@ export function AppShell({
             aria-current={view === id ? "page" : undefined}
             onClick={() => onNavigate(id)}
           >
+            {view === id && (
+              <motion.span
+                layoutId="tab-current"
+                className={s.tabPill}
+                transition={slide}
+                aria-hidden="true"
+              />
+            )}
             <span className={s.tabIcon}>
               <Icon aria-hidden="true" />
-              {!!count && <span className={s.tabCount}>{count}</span>}
+              {!!count && (
+                <span key={count} className={s.tabCount}>
+                  {count}
+                </span>
+              )}
             </span>
-            {label}
+            <span className={s.tabLabel}>{label}</span>
           </button>
         ))}
       </nav>

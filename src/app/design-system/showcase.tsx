@@ -60,8 +60,13 @@ import {
   Icons,
   PageTransition,
   Stagger,
+  motionTokens as readMotionTokens,
+  springTransition,
   type PageMotion,
 } from "@/design-system";
+import { motion } from "motion/react";
+import { DiscoverCard } from "@/design-system/languages/card";
+import { useDeck } from "@/lib/discover/deck";
 import {
   directionFontVariables,
   directions,
@@ -227,7 +232,96 @@ const motionTokens = [
   "--motion-distance-page",
   "--motion-distance-rise",
   "--stagger-step",
+  "--spring-settle-duration",
+  "--spring-settle-bounce",
+  "--spring-pop-duration",
+  "--spring-pop-bounce",
+  "--duration-throw",
+  "--ease-throw",
+  "--motion-scale-deal",
+  "--motion-distance-deal",
+  "--duration-celebrate",
+  "--ease-fall",
 ];
+
+/** Springs: a card settling into place, a heart popping on it. */
+function SpringSpecimen() {
+  const [round, setRound] = useState(0);
+  const tk = readMotionTokens();
+  return (
+    <div className={styles.stackWide}>
+      <Button
+        size="sm"
+        variant="secondary"
+        leadingIcon={<RotateCcw />}
+        onClick={() => setRound((r) => r + 1)}
+      >
+        Replay
+      </Button>
+      <div key={round} className={styles.springRow}>
+        <motion.div
+          className={styles.springCard}
+          initial={round ? { y: 48, scale: 0.9, rotate: -6 } : false}
+          animate={{ y: 0, scale: 1, rotate: 0 }}
+          transition={springTransition(tk.settle)}
+        >
+          <Text weight="semibold">settle</Text>
+          <motion.span
+            className={styles.springBadge}
+            initial={round ? { scale: 0, rotate: -30 } : false}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={springTransition(tk.pop, tk.settle.duration * 0.6)}
+          >
+            <Heart />
+          </motion.span>
+        </motion.div>
+        <Text tone="muted" size="sm">
+          The card comes to rest with --spring-settle-*; the heart pops with
+          --spring-pop-*. Under reduced motion both are instant.
+        </Text>
+      </div>
+    </div>
+  );
+}
+
+/** The real swipe card on the demo deck: drag, throw, deal and undo. */
+function SwipeDeckSpecimen() {
+  const deck = useDeck();
+  return (
+    <div className={styles.deckFrame}>
+      <DiscoverCard deck={deck} roomFirst />
+    </div>
+  );
+}
+
+/** MatchScreen with a replay button. */
+function MatchReplay() {
+  const [round, setRound] = useState(0);
+  return (
+    <div className={styles.stackWide}>
+      <Button
+        size="sm"
+        variant="secondary"
+        leadingIcon={<RotateCcw />}
+        onClick={() => setRound((r) => r + 1)}
+      >
+        Replay
+      </Button>
+      <div className={styles.matchFrame}>
+        <MatchScreen
+          key={round}
+          you={{ name: "Alex", photo: "/images/alex-1.jpg" }}
+          them={{ name: "Ella", age: 23, photo: "/images/ella-1.jpg" }}
+          fit={96}
+          place={{ price: 420, area: "Āgenskalns" }}
+          starters={["👋 Hi!", "When could I see the room?"]}
+          onSend={() => {}}
+          onClose={() => {}}
+        />
+      </div>
+    </div>
+  );
+}
 
 /** A token and its value where it is rendered (no colour swatch). */
 function TokenValue({ token }: { token: string }) {
@@ -238,7 +332,7 @@ function TokenValue({ token }: { token: string }) {
       setValue(getComputedStyle(ref.current).getPropertyValue(token).trim());
   }, [token]);
   return (
-    <div className={styles.swatch} ref={ref}>
+    <div className={styles.tokenValue} ref={ref}>
       <code>{token}</code>
       <span className={styles.swatchValue}>{value}</span>
     </div>
@@ -665,6 +759,12 @@ export function Showcase() {
           <Specimen label="Stagger · tiles and rows">
             <StaggerSpecimen />
           </Specimen>
+          <Specimen label="Springs · settle and pop (motionTokens + springTransition)">
+            <SpringSpecimen />
+          </Specimen>
+          <Specimen label="Swipe deck · drag and let go (it keeps its speed) or use the buttons (it leans back, then is thrown); the next card is dealt from underneath, undo brings the last one back from its side; the button of a decision kicks">
+            <SwipeDeckSpecimen />
+          </Specimen>
           <Specimen label="Press · --control-press with --transition-press">
             <Button>Press me</Button>
             <Button variant="secondary">Secondary</Button>
@@ -877,20 +977,10 @@ export function Showcase() {
               />
             </div>
           </Specimen>
-          <Specimen label="Card · MatchScreen (full-screen “Team up!”, replays on load)">
-            <div className={styles.matchFrame}>
-              <MatchScreen
-                you={{ name: "Alex", photo: "/images/alex-1.jpg" }}
-                them={{ name: "Ella", age: 23, photo: "/images/ella-1.jpg" }}
-                fit={96}
-                place={{ price: 420, area: "Āgenskalns" }}
-                starters={["👋 Hi!", "When could I see the room?"]}
-                onSend={() => {}}
-                onClose={() => {}}
-              />
-            </div>
+          <Specimen label="Card · MatchScreen (full-screen “Team up!”: the cards knock together, the heart pops with confetti and a shock ring)">
+            <MatchReplay />
           </Specimen>
-          <Specimen label="Card · DeckEnd (where the swipe card was, once the deck is empty)">
+          <Specimen label="Card · DeckEnd (where the swipe card was, once the deck is empty; the hand is dealt)">
             <DeckEnd
               title="That's everyone for now"
               body="11 people in Riga fit your filters."

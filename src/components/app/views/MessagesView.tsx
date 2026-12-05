@@ -82,6 +82,14 @@ export function MessagesView({
     setDraftChatId(chat?.id);
     setMessage("");
   }
+  // Messages already there when a conversation opens just sit there; ones
+  // that arrive while it is open (sent or received) pop in.
+  const [arrived, setArrived] = useState({
+    chat: chat?.id,
+    from: chat?.messages.length ?? 0,
+  });
+  if (arrived.chat !== chat?.id)
+    setArrived({ chat: chat?.id, from: chat?.messages.length ?? 0 });
   useEffect(() => {
     end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [chat?.messages.length, typing]);
@@ -288,6 +296,11 @@ export function MessagesView({
                     className={v.messageRow}
                     data-mine={m.sender === "me"}
                     data-closes={closes ? "" : undefined}
+                    data-new={
+                      arrived.chat === chat.id && i >= arrived.from
+                        ? ""
+                        : undefined
+                    }
                   >
                     <div
                       className={v.bubble}
