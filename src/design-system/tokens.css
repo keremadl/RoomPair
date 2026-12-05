@@ -205,6 +205,26 @@
   --motion-distance-rise: 0.5rem; /* how far a list item or block rises */
   --stagger-step: 40ms; /* delay between items in a Stagger */
   --stagger-max: 8; /* items after this many share the last delay */
+  /* Springs (motion/react): a perceived duration and a bounce from 0 (none)
+     to 1. motionTokens() turns them into spring transitions. */
+  --spring-settle-duration: 380ms; /* a card or an indicator coming to rest */
+  --spring-settle-bounce: 0.15;
+  --spring-pop-duration: 420ms; /* a heart, stamp or badge popping in */
+  --spring-pop-bounce: 0.4;
+  /* Swipe deck (SwipeHero): a decided card is thrown off, the next one is
+     dealt up from underneath. */
+  --duration-throw: 380ms; /* a card thrown off by a button or a key */
+  --ease-throw: cubic-bezier(0.55, 0.1, 0.7, 0.5); /* speeds up as it leaves */
+  --motion-scale-deal: 0.94; /* the next card waiting under the top one */
+  --motion-distance-deal: 1rem; /* …and how far lower it sits */
+  /* One-off flourishes: a heart beat, a burst of confetti, a ring pulse */
+  --duration-celebrate: 900ms;
+  --ease-fall: cubic-bezier(
+    0.45,
+    0,
+    0.9,
+    0.55
+  ); /* gravity: slow, then faster */
   /* Press feedback: every pressable uses this with --control-press */
   --transition-press:
     transform var(--duration-fast) var(--ease-standard),
@@ -247,5 +267,9 @@
     --duration-slow: 0ms;
     --duration-page: 0ms;
     --stagger-step: 0ms;
+    --spring-settle-duration: 0ms;
+    --spring-pop-duration: 0ms;
+    --duration-throw: 0ms;
+    --duration-celebrate: 0ms;
   }
 }

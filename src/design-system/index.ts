@@ -84,6 +84,8 @@ export {
   Stagger,
   Reveal,
   motionTokens,
+  springTransition,
+  type SpringToken,
   type PageMotion,
   type PageTransitionProps,
   type StaggerProps,
