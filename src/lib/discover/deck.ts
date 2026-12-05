@@ -25,6 +25,7 @@ export function useDeck() {
   const [position, setPosition] = useState(0);
   const [history, setHistory] = useState<Decision[]>([]);
   const [exitDirection, setExitDirection] = useState(1);
+  const [enterDirection, setEnterDirection] = useState(0);
 
   const deck = useMemo(
     () =>
@@ -44,6 +45,8 @@ export function useDeck() {
     total: deck.length,
     cardKey: `${mode}-${position}`,
     exitDirection,
+    enterDirection,
+    next: deck.length > 1 ? deck[(index + 1) % deck.length] : undefined,
     canUndo: history.length > 0,
     changeMode(next: Mode) {
       setMode(next);
@@ -52,12 +55,14 @@ export function useDeck() {
     },
     decide(decision: Decision) {
       setExitDirection(decision === "like" ? 1 : -1);
+      setEnterDirection(0);
       setHistory((h) => [...h, decision]);
       setPosition((p) => p + 1);
     },
     undo() {
       if (!history.length) return;
-      setExitDirection(-1);
+      setExitDirection(0);
+      setEnterDirection(history.at(-1) === "like" ? 1 : -1);
       setHistory((h) => h.slice(0, -1));
       setPosition((p) => p - 1);
     },
@@ -75,7 +80,12 @@ export type DiscoverDeck = {
   match: MatchResult;
   /** Changes whenever a different card is on top (drives the exit animation). */
   cardKey: string;
+  /** Where the card that just left went: 1 right (like), -1 left (pass), 0 back into the deck (undo). */
   exitDirection: number;
+  /** Where the top card came from: 0 dealt from the deck, ±1 back from that side (undo). */
+  enterDirection?: number;
+  /** The card waiting underneath, shown while the top one is dragged away. */
+  next?: { profile: Profile; match: MatchResult };
   canUndo: boolean;
   decide: (d: Decision) => void;
   undo: () => void;

@@ -11,7 +11,10 @@
 .stage {
   position: relative;
   /* Fill the screen between the top bar and the buttons / tab bar. */
-  height: clamp(22rem, calc(100dvh - 14.75rem), 44rem);
+  height: var(
+    --deck-stage-height,
+    clamp(22rem, calc(100dvh - 14.75rem), 44rem)
+  );
 }
 .card {
   position: absolute;
@@ -21,6 +24,13 @@
 }
 .card:active {
   cursor: grabbing;
+}
+/* The next card, waiting underneath; SwipeHero lifts it as the top card is
+   dragged away, and the new top card is dealt from exactly this pose. */
+.under {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 .photoCard {
   position: relative;
@@ -272,4 +282,55 @@
 .info:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+/* The button of the last decision gives a kick, whichever way it was made
+   (drag, button or key): the heart beats, the X shakes. */
+.glyph {
+  display: grid;
+  place-items: center;
+}
+.round[data-kind="like"] .glyph[data-kick] {
+  animation: heartbeat var(--duration-celebrate) var(--ease-standard);
+}
+.round[data-kind="pass"] .glyph[data-kick] {
+  animation: shake calc(var(--duration-celebrate) * 0.7) var(--ease-standard);
+}
+@keyframes heartbeat {
+  0% {
+    scale: 1;
+  }
+  14% {
+    scale: 1.32;
+  }
+  28% {
+    scale: 0.92;
+  }
+  42% {
+    scale: 1.16;
+  }
+  60%,
+  100% {
+    scale: 1;
+  }
+}
+@keyframes shake {
+  0% {
+    rotate: 0deg;
+    scale: 0.85;
+  }
+  20% {
+    rotate: -16deg;
+    scale: 1.1;
+  }
+  45% {
+    rotate: 12deg;
+  }
+  70% {
+    rotate: -6deg;
+    scale: 1;
+  }
+  100% {
+    rotate: 0deg;
+  }
 }
