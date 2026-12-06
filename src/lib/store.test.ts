@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { defaultPreferences } from "./data";
 import { defaultMe } from "./profile";
-import { initialState, sanitizeState } from "./store";
+import { initialState, sanitizeState, withoutMatch } from "./store";
 
 const saved = () => JSON.parse(JSON.stringify(initialState));
 
@@ -131,4 +131,28 @@ test("a save from before the profile existed gets the default profile", () => {
   const old = saved();
   delete old.me;
   assert.deepEqual(sanitizeState(old)!.me, defaultMe);
+});
+
+test("unmatching removes the conversation and turns the decision into a pass", () => {
+  const before = {
+    ...saved(),
+    decisions: [
+      { id: "maya", action: "like" },
+      { id: "ella", action: "like" },
+    ],
+  };
+  const after = withoutMatch(before, "maya");
+  assert.ok(
+    before.chats.some((c: { profileId: string }) => c.profileId === "maya"),
+  );
+  assert.ok(!after.chats.some((c) => c.profileId === "maya"));
+  assert.equal(after.chats.length, before.chats.length - 1);
+  assert.deepEqual(after.decisions, [
+    { id: "maya", action: "pass" },
+    { id: "ella", action: "like" },
+  ]);
+  // Someone you matched with outside Discover gets a pass too.
+  assert.deepEqual(withoutMatch(saved(), "sofia").decisions, [
+    { id: "sofia", action: "pass" },
+  ]);
 });

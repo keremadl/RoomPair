@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Ban, Flag } from "@/design-system/icons";
+import { Ban, Flag, UserMinus } from "@/design-system/icons";
 import { Button, Dialog, Heading, Select, Text } from "@/design-system";
 import { useI18n } from "@/lib/i18n";
 import type { Profile } from "@/lib/types";
@@ -19,6 +19,7 @@ export function ReportDialog({
   onClose,
   onReport,
   onBlock,
+  onUnmatch,
 }: {
   profile: Profile;
   /** In the browser-only demo a report goes nowhere, and the dialog says so. */
@@ -26,11 +27,31 @@ export function ReportDialog({
   onClose: () => void;
   onReport: (reason: string) => void;
   onBlock: () => void;
+  /** Only for someone you are matched with: asks before ending the match. */
+  onUnmatch?: () => void;
 }) {
   const { t } = useI18n();
   const [reason, setReason] = useState(reasons[0]);
   return (
     <Dialog title={t("Profile options")} onClose={onClose}>
+      {onUnmatch && (
+        <section className={d.divided}>
+          <Heading level={3}>{t("Unmatch {name}", { name: p.name })}</Heading>
+          <Text tone="muted" className={d.spaced}>
+            {t("Ends your match and deletes the conversation for both of you.")}
+          </Text>
+          <div className={d.actions}>
+            <Button
+              variant="secondary"
+              leadingIcon={<UserMinus />}
+              onClick={onUnmatch}
+              fullWidth
+            >
+              {t("Unmatch")}
+            </Button>
+          </div>
+        </section>
+      )}
       <Heading level={3}>
         {t("Report or block {name}", { name: p.name })}
       </Heading>

@@ -152,6 +152,14 @@ export const UserPen = createIcon(
     <path d="M18.2 12.6a1.6 1.6 0 0 1 2.3 2.3l-5.1 5.1-3 .6.6-3z" />
   </>,
 );
+export const UserMinus = createIcon(
+  "UserMinus",
+  <>
+    <circle cx="10" cy="8" r="4" />
+    <path d="M3.5 20.5a6.5 6.5 0 0 1 13 0" />
+    <path d="M16.5 10.5h4.5" />
+  </>,
+);
 export const Smile = createIcon(
   "Smile",
   <>

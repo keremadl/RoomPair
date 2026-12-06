@@ -960,5 +960,12 @@
   "Member": "Üye",
   "About this pilot": "Bu pilot hakkında",
   "RoomPair is an early-stage school project. Your profile, likes, matches and messages are saved to your account. Demo profiles in Riga are fictional presentation data.": "RoomPair erken aşama bir okul projesidir. Profilin, beğenilerin, eşleşmelerin ve mesajların hesabına kaydedilir. Riga'daki demo profiller kurgusal sunum verileridir.",
-  "Name your room": "Odana bir başlık ver"
+  "Name your room": "Odana bir başlık ver",
+  "Unmatch {name}": "{name} ile eşleşmeyi kaldır",
+  "Ends your match and deletes the conversation for both of you.": "Eşleşmenizi bitirir ve sohbeti ikiniz için de siler.",
+  "Unmatch": "Eşleşmeyi kaldır",
+  "Unmatch {name}?": "{name} ile eşleşme kaldırılsın mı?",
+  "Your match and the whole conversation disappear for both of you. {name} is not told, and you won’t see them in Discover again. This cannot be undone.": "Eşleşmeniz ve tüm sohbet ikiniz için de kaybolur. {name} bundan haberdar edilmez ve onu Keşfet'te bir daha görmezsin. Bu işlem geri alınamaz.",
+  "Keep the match": "Eşleşme kalsın",
+  "You unmatched {name}.": "{name} ile eşleşmeni kaldırdın."
 }

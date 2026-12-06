@@ -507,6 +507,40 @@ test.describe("on a phone", () => {
     await expect(nav).toBeVisible();
   });
 
+  test("unmatching from the person in the top bar returns to the list", async ({
+    page,
+  }) => {
+    await openApp(page);
+    const nav = page.getByRole("navigation", { name: "Mobile navigation" });
+    await nav.getByRole("button", { name: /Messages/ }).click();
+    await page.getByRole("button", { name: /^Maya/ }).click();
+    const bar = page.getByRole("banner");
+    await bar.getByRole("button", { name: "View profile: Maya" }).click();
+    const profile = page.getByRole("dialog", { name: /^Maya, / });
+    await profile.getByRole("button", { name: "Unmatch" }).click();
+    const confirm = page.getByRole("dialog", { name: "Unmatch Maya?" });
+    await expect(confirm).toContainText("disappear for both of you");
+    // Changing your mind keeps everything.
+    await confirm.getByRole("button", { name: "Keep the match" }).click();
+    await expect(confirm).toBeHidden();
+    await expect(bar.getByRole("heading", { level: 1 })).toHaveText("Maya");
+
+    await bar.getByRole("button", { name: "Conversation options" }).click();
+    await page
+      .getByRole("dialog", { name: "Profile options" })
+      .getByRole("button", { name: "Unmatch" })
+      .click();
+    await page
+      .getByRole("dialog", { name: "Unmatch Maya?" })
+      .getByRole("button", { name: "Unmatch" })
+      .click();
+    await expect(page.getByRole("status")).toContainText("You unmatched Maya.");
+    await expect(bar.getByRole("heading", { level: 1 })).toHaveText("Messages");
+    await expect(nav).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Maya/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Elīna/ })).toBeVisible();
+  });
+
   test("the page never gets wider than the phone", async ({ page }) => {
     // Anything past the right edge makes a phone lay the page out wider and
     // zoom it, so the tab bar and the score bars get cut off.
@@ -640,6 +674,57 @@ test("a blocked person can be unblocked from the profile page and comes back to 
     .getByRole("button", { name: /Discover/ })
     .click();
   await expect(card(page)).toHaveText(/^Ella/);
+});
+
+test("unmatching removes the conversation for good and keeps them out of Discover", async ({
+  page,
+}) => {
+  await openApp(page);
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("button", { name: /Messages/ })
+    .click();
+  await page.getByRole("button", { name: /^Maya/ }).click();
+  const thread = page.getByRole("region", { name: "Maya" });
+  await thread.getByRole("button", { name: "Conversation options" }).click();
+  const options = page.getByRole("dialog", { name: "Profile options" });
+  await options.getByRole("button", { name: "Unmatch" }).click();
+  const confirm = page.getByRole("dialog", { name: "Unmatch Maya?" });
+  await expect(confirm).toContainText("This cannot be undone.");
+  await confirm.getByRole("button", { name: "Unmatch" }).click();
+  await expect(confirm).toBeHidden();
+  await expect(page.getByRole("status")).toContainText("You unmatched Maya.");
+  await expect(page.getByRole("region", { name: "Maya" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Maya/ })).toHaveCount(0);
+
+  // Saved: still gone after a reload, and recorded as a pass.
+  await page.reload();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("button", { name: /Messages/ })
+    .click();
+  await expect(page.getByRole("button", { name: /^Elīna/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Maya/ })).toHaveCount(0);
+  const decisions = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("roompair-demo-v1")!).decisions,
+  );
+  expect(decisions).toContainEqual({ id: "maya", action: "pass" });
+
+  // Someone you are not matched with has no Unmatch option.
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("button", { name: /Discover/ })
+    .click();
+  await expect(card(page)).toHaveText(/^Ella/);
+  await page
+    .getByRole("region", { name: "About Ella" })
+    .getByRole("button", { name: "Report" })
+    .click();
+  await expect(
+    page
+      .getByRole("dialog", { name: "Profile options" })
+      .getByRole("button", { name: "Unmatch" }),
+  ).toHaveCount(0);
 });
 
 test("in Turkish, a conversation starter gets a Turkish reply", async ({
