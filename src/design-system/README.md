@@ -113,14 +113,25 @@ specimen: **/design-system#motion**):
   `--motion-scale-deal` / `--motion-distance-deal`, rises as the top card is
   dragged, and is dealt up from exactly that pose; on undo the top card sinks
   back into the deck and the undone one returns from the side it left on.
-- **Celebrations** (match confetti, heart beat, typing dots) use
-  `--duration-celebrate` and `--ease-fall` (gravity). Animate `transform` /
-  `opacity` (or the `translate` / `rotate` / `scale` properties) only.
-- **Tokens:** `--duration-fast|base|slow|page|throw|celebrate`,
-  `--ease-standard|exit|page|throw|fall`, `--spring-settle|pop|slide-duration|bounce`,
-  `--motion-distance-page|rise|deal`, `--motion-scale-deal`, `--stagger-step`,
-  `--stagger-max`. `prefers-reduced-motion` sets every duration and the
-  stagger step to 0; the app also wraps motion/react in
+- **Match screen (`MatchScreen`):** restraint, no confetti or rings. On one
+  deep field (`--match-bg`), the display type (`--text-display`,
+  `--match-title`) arrives first: the first line's words (or letters) drift
+  together from `--motion-distance-drift` over `--duration-drift`, the second
+  line is revealed letter by letter (`--duration-reveal`, `--stagger-letter`
+  apart). Then two tilted photo prints slide in from `--motion-distance-print`
+  with the `print` spring while the lines, which waited together in the
+  middle, spring apart to make room (a measured offset moved with transforms,
+  not a height change). The quiet line, message box and starters rise in a
+  `--stagger-letter` apart. About 2.5 s in all, then still.
+- **Flourishes** (heart beat, typing dots) use `--duration-celebrate`.
+  Animate `transform` / `opacity` (or the `translate` / `rotate` / `scale`
+  properties) only.
+- **Tokens:** `--duration-fast|base|slow|page|throw|celebrate|drift|reveal`,
+  `--ease-standard|exit|page|throw`, `--spring-settle|pop|slide|print-duration|bounce`,
+  `--motion-distance-page|rise|deal|drift|print`, `--motion-scale-deal`,
+  `--stagger-step`, `--stagger-letter`, `--stagger-max`.
+  `prefers-reduced-motion` sets every duration and the
+  stagger steps to 0; the app also wraps motion/react in
   `MotionConfig reducedMotion="user"`. Card sets bouncier springs.
 - **No Lottie / Rive:** animation files bake their colours in and would not
   follow the eight palettes or dark mode, and their players add 50–150 kB.

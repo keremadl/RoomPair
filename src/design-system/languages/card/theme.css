@@ -59,9 +59,21 @@
   --stat-off: #d9dfeb;
   --xp: #f5a524;
   --color-on-xp: #1d2240;
-  /* The full-screen "Team up!" moment */
-  --match-bg: #5b3fd6;
+  /* The full-screen "Team up!" moment: one deep field of the palette's own
+     colour, display type in a bright tint of it, body text light. Each
+     palette sets those three; the input and chip fill, their outline, the
+     quiet text and the soft 3D bottom edge are mixed from them here. */
+  --match-bg: #25186a;
   --match-fg: #ffffff;
+  --match-title: #bfb2ff;
+  --match-field: color-mix(in srgb, var(--match-fg) 12%, var(--match-bg));
+  --match-field-border: color-mix(
+    in srgb,
+    var(--match-fg) 24%,
+    var(--match-bg)
+  );
+  --match-subtle: color-mix(in srgb, var(--match-fg) 72%, var(--match-bg));
+  --match-edge: color-mix(in srgb, var(--match-bg) 55%, black);
   /* Soft 3D: outlines and the thick bottom edge of pressable things are a
      quiet tone between the ink (--press-color, set by each palette) and the
      page, so light and dark both follow and nothing looks black. */
@@ -119,6 +131,8 @@
   --spring-pop-bounce: 0.5;
   /* The tab bar's pill keeps a hint of it, but barely overshoots its tab. */
   --spring-slide-bounce: 0.12;
+  /* Photo prints land with a little more give than the core spring. */
+  --spring-print-bounce: 0.22;
 
   /* Illustrations are drawn in three palette colours: the outline keeps the
      palette's light-theme ink in both themes (each palette sets --art-ink). */
@@ -131,7 +145,11 @@
      primary tint with a primary edge and a thicker bottom edge, like a
      chosen chip. */
   --tabbar-bg: var(--color-bg);
-  --tabbar-pill-bg: color-mix(in srgb, var(--color-primary) 22%, var(--color-bg));
+  --tabbar-pill-bg: color-mix(
+    in srgb,
+    var(--color-primary) 22%,
+    var(--color-bg)
+  );
   --tabbar-pill-fg: var(--color-primary);
   --tabbar-pill-shadow:
     inset 0 0 0 var(--control-border-width)

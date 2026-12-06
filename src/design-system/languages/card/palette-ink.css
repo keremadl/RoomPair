@@ -60,8 +60,9 @@
   --color-photo-frame: #ffffff;
   --color-surface-inverse: #111111;
   --color-on-inverse: #ffffff;
-  --match-bg: #ff2d87;
-  --match-fg: #111111;
+  --match-bg: #111111;
+  --match-fg: #ffffff;
+  --match-title: #ff2d87;
   --shadow-lg: 0 18px 40px rgb(0 0 0 / 0.2);
 }
 
@@ -118,7 +119,8 @@
   --color-photo-frame: #f4f4f1;
   --color-surface-inverse: #f4f4f1;
   --color-on-inverse: #111111;
-  --match-bg: #4a0f2c;
+  --match-bg: #0a0a0a;
   --match-fg: #ffffff;
+  --match-title: #ff4f9a;
   --shadow-lg: 0 18px 40px rgb(0 0 0 / 0.6);
 }

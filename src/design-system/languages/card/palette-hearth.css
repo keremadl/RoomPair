@@ -58,8 +58,9 @@
   --color-photo-frame: #ffffff;
   --color-surface-inverse: #2e211a;
   --color-on-inverse: #ffffff;
-  --match-bg: #a9472a;
+  --match-bg: #3e1a0e;
   --match-fg: #ffffff;
+  --match-title: #ffb48c;
   --shadow-lg: 0 18px 40px rgb(46 33 26 / 0.22);
 }
 
@@ -115,7 +116,8 @@
   --color-photo-frame: #f6ece1;
   --color-surface-inverse: #f6ece1;
   --color-on-inverse: #1d1612;
-  --match-bg: #57321f;
+  --match-bg: #2e130a;
   --match-fg: #ffffff;
+  --match-title: #ffb48c;
   --shadow-lg: 0 18px 40px rgb(0 0 0 / 0.5);
 }

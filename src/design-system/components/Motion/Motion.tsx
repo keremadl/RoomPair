@@ -207,9 +207,17 @@ export function motionTokens() {
     /** A card thrown off by a button or a key. */
     throw: seconds("--duration-throw", "380ms"),
     easeThrow: bezier(get("--ease-throw")) ?? [0.55, 0.1, 0.7, 0.5],
-    /** One-off flourishes (a heart beat, confetti). */
+    /** One-off flourishes (a heart beat, the typing dots). */
     celebrate: seconds("--duration-celebrate", "900ms"),
-    easeFall: bezier(get("--ease-fall")) ?? [0.45, 0, 0.9, 0.55],
+    /** Display type: words drifting together, letters revealed one by one. */
+    drift: seconds("--duration-drift", "820ms"),
+    reveal: seconds("--duration-reveal", "480ms"),
+    letter: seconds("--stagger-letter", "90ms"),
+    /** How far out (em) the outermost drifting word starts. */
+    driftEm: number("--motion-distance-drift", 0.6),
+    /** A photo print sliding in: where from (px) and how it settles. */
+    printFrom: length("--motion-distance-print", 256),
+    print: spring("print", "640ms", 0.15),
     /** The next card waiting under the top one: its scale and drop in px. */
     deal: {
       scale: number("--motion-scale-deal", 0.94),
