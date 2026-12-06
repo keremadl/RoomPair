@@ -509,8 +509,8 @@
   --deck-stage-height: 30rem;
 }
 
-/* TabBar specimen: a phone-sized scrolling page with the bar docked at its
-   bottom, so the page passes under the translucent bar. */
+/* TabBar specimen: a phone-sized scrolling page with the bar docked to its
+   bottom edge, as in the app. */
 .tabbarFrame {
   position: relative;
   width: 100%;
@@ -536,7 +536,7 @@
 }
 .tabbarDock {
   position: sticky;
-  bottom: var(--tabbar-offset);
-  margin-top: calc(var(--tabbar-clearance) * -1);
-  padding: 0 var(--tabbar-inset) var(--space-4);
+  bottom: 0;
+  /* The page's last --tabbar-clearance holds the bar and the air above it. */
+  margin-top: calc(var(--tabbar-height) * -1);
 }

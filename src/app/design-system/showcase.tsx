@@ -298,8 +298,9 @@ function SwipeDeckSpecimen() {
 }
 
 /**
- * TabBar: the phone's floating tab bar, docked at the bottom of a scrolling
- * frame so the page passes under its translucent surface.
+ * TabBar: the phone's tab bar, docked to the bottom edge of a scrolling
+ * frame as it is to the screen in the app: icons only, in the page's own
+ * colour, the current tab in a neutral capsule.
  */
 function TabBarSpecimen() {
   const [tab, setTab] = useState("likes");
@@ -315,7 +316,9 @@ function TabBarSpecimen() {
         ))}
         <Text tone="muted" size="sm">
           The last item keeps --tabbar-clearance free, so it scrolls clear of
-          the bar.
+          the bar. The bar is the page&apos;s own colour, with no edge: the
+          photos scroll away under it. Labels are the tabs&apos; names for
+          screen readers and tooltips.
         </Text>
       </div>
       <div className={styles.tabbarDock}>
@@ -1024,7 +1027,7 @@ export function Showcase() {
               />
             </div>
           </Specimen>
-          <Specimen label="TabBar · phones: a floating capsule, the current tab in a pill that springs to the next (scroll the frame: the page passes under it)">
+          <Specimen label="TabBar · phones: docked to the bottom edge in the page's colour, icons only, the current tab's icon in a neutral capsule that springs to the next (scroll the frame: the last item clears the bar)">
             <TabBarSpecimen />
           </Specimen>
           <Specimen label="Card · MatchScreen (full-screen “Team up!”: the cards knock together, the heart pops with confetti and a shock ring)">

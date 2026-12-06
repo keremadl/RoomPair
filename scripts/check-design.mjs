@@ -153,7 +153,35 @@ for (const rel of themeFiles) {
 const resolveIn = (tokens) => {
   const resolve = (value, depth = 0) => {
     const ref = value.match(/^var\((--[\w-]+)\)$/);
-    return ref && depth < 10 ? resolve(tokens[ref[1]] ?? "", depth + 1) : value;
+    if (ref && depth < 10) return resolve(tokens[ref[1]] ?? "", depth + 1);
+    // color-mix(in srgb, A p%, B) of two opaque colours, mixed per channel
+    // as the browser does.
+    const mix = value.match(
+      /^color-mix\(\s*in srgb\s*,\s*(.+?)\s+([\d.]+)%\s*,\s*(.+?)\s*\)$/,
+    );
+    if (mix && depth < 10) {
+      const [a, b] = [mix[1], mix[3]].map((v) => resolve(v, depth + 1));
+      const p = Number(mix[2]) / 100;
+      const rgb = (hex) => {
+        if (!/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(hex))
+          throw new Error(`not an opaque hex colour: ${hex}`);
+        const n = hex.slice(1);
+        const full = n.length === 3 ? [...n].map((c) => c + c).join("") : n;
+        return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+      };
+      const [ca, cb] = [rgb(a), rgb(b)];
+      return (
+        "#" +
+        ca
+          .map((c, i) =>
+            Math.round(c * p + cb[i] * (1 - p))
+              .toString(16)
+              .padStart(2, "0"),
+          )
+          .join("")
+      );
+    }
+    return value;
   };
   return resolve;
 };
@@ -168,28 +196,6 @@ const luminance = (hex) => {
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-/** `a` laid at `share` (0–1) over `b`, like color-mix(in srgb, a share, b). */
-const mixHex = (a, b, share) => {
-  const rgb = (hex) => {
-    if (!/^#[0-9a-f]{3,8}$/i.test(hex ?? ""))
-      throw new Error(`not a hex colour: ${hex}`);
-    const n = hex.replace("#", "");
-    const full =
-      n.length === 3 ? [...n].map((c) => c + c).join("") : n.slice(0, 6);
-    return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
-  };
-  const [x, y] = [rgb(a), rgb(b)];
-  return (
-    "#" +
-    x
-      .map((c, i) =>
-        Math.round(c * share + y[i] * (1 - share))
-          .toString(16)
-          .padStart(2, "0"),
-      )
-      .join("")
-  );
 };
 const ratio = (a, b) => {
   const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
@@ -244,25 +250,39 @@ for (const [label, tokens] of themes) {
       );
     }
   }
-  // The floating tab bar is translucent: its labels must stay readable over
-  // whatever scrolls under it, worst case pure black or pure white.
-  const opacity = parseFloat(tokens["--tabbar-surface-opacity"]) / 100;
-  if (opacity > 0 && tokens["--color-surface-raised"]) {
-    try {
-      const surface = resolve(tokens["--color-surface-raised"]);
-      const text = resolve(tokens["--color-text-muted"]);
-      for (const under of ["#000000", "#ffffff"]) {
-        const r = ratio(text, mixHex(surface, under, opacity));
-        if (r < 4.5) {
+  // The docked tab bar shows icons only: the other tabs' icons (muted) on
+  // the bar, the current icon on its capsule, and the capsule itself must
+  // stand out from the bar (it marks the current tab together with the
+  // icon's colour and weight). The bar's colours fall back as
+  // TabBar.module.css reads them.
+  const tabbarBg = tokens["--tabbar-bg"] ?? tokens["--color-bg"];
+  if (tabbarBg) {
+    const pillBg =
+      tokens["--tabbar-pill-bg"] ??
+      "color-mix(in srgb, var(--color-text) 12%, var(--color-bg))";
+    const checks = [
+      ["Tab bar icon", tokens["--color-text-muted"], tabbarBg, 3],
+      [
+        "Current tab icon on its capsule",
+        tokens["--tabbar-pill-fg"] ?? tokens["--color-text"],
+        pillBg,
+        3,
+      ],
+      ["Current tab capsule on the bar", pillBg, tabbarBg, 1.2],
+    ];
+    for (const [what, fg, bg, min] of checks) {
+      try {
+        const r = ratio(resolve(fg ?? ""), resolve(bg ?? ""));
+        if (r < min) {
           failed = true;
           console.error(
-            `✗ [${label}] Tab bar label on --color-surface-raised at ${opacity * 100}% over ${under}: ${r.toFixed(2)}:1 (needs 4.5:1)`,
+            `✗ [${label}] ${what}: ${r.toFixed(2)}:1 (needs ${min}:1)`,
           );
         }
+      } catch (e) {
+        failed = true;
+        console.error(`✗ [${label}] ${what}: ${e.message}`);
       }
-    } catch (e) {
-      failed = true;
-      console.error(`✗ [${label}] tab bar surface: ${e.message}`);
     }
   }
 }

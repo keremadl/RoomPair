@@ -74,7 +74,7 @@
 .main {
   /* Full-height pages (Messages) subtract these from the screen. */
   --main-pad-top: var(--space-6);
-  /* Phones: the last item scrolls clear of the floating tab bar. */
+  /* Phones: the last item scrolls clear of the docked tab bar. */
   --main-pad-bottom: var(--tabbar-clearance);
   min-width: 0;
   padding: var(--main-pad-top)
@@ -82,11 +82,10 @@
     max(var(--space-4), env(safe-area-inset-left, 0px));
   outline: none;
 }
-/* Phones: the floating tab bar (TabBar); toasts sit above it. */
+/* Phones: the docked tab bar (TabBar); toasts sit above it (the toast adds
+   the safe area itself). */
 .app {
-  --toast-offset: calc(
-    var(--tabbar-height) + var(--tabbar-offset) + var(--space-3)
-  );
+  --toast-offset: calc(var(--tabbar-height) + var(--space-3));
 }
 .app[data-focused] {
   --toast-offset: var(--space-6);
