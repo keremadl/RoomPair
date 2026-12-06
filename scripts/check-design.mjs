@@ -153,7 +153,35 @@ for (const rel of themeFiles) {
 const resolveIn = (tokens) => {
   const resolve = (value, depth = 0) => {
     const ref = value.match(/^var\((--[\w-]+)\)$/);
-    return ref && depth < 10 ? resolve(tokens[ref[1]] ?? "", depth + 1) : value;
+    if (ref && depth < 10) return resolve(tokens[ref[1]] ?? "", depth + 1);
+    // color-mix(in srgb, A p%, B) of two opaque colours, mixed per channel
+    // as the browser does.
+    const mix = value.match(
+      /^color-mix\(\s*in srgb\s*,\s*(.+?)\s+([\d.]+)%\s*,\s*(.+?)\s*\)$/,
+    );
+    if (mix && depth < 10) {
+      const [a, b] = [mix[1], mix[3]].map((v) => resolve(v, depth + 1));
+      const p = Number(mix[2]) / 100;
+      const rgb = (hex) => {
+        if (!/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(hex))
+          throw new Error(`not an opaque hex colour: ${hex}`);
+        const n = hex.slice(1);
+        const full = n.length === 3 ? [...n].map((c) => c + c).join("") : n;
+        return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+      };
+      const [ca, cb] = [rgb(a), rgb(b)];
+      return (
+        "#" +
+        ca
+          .map((c, i) =>
+            Math.round(c * p + cb[i] * (1 - p))
+              .toString(16)
+              .padStart(2, "0"),
+          )
+          .join("")
+      );
+    }
+    return value;
   };
   return resolve;
 };
@@ -222,20 +250,25 @@ for (const [label, tokens] of themes) {
       );
     }
   }
-  // The docked tab bar: its labels (muted, and the current one in the text
-  // colour) on the bar's own surface, and the current icon on its capsule.
-  // The bar's colours fall back as TabBar.module.css reads them.
-  const tabbarBg = tokens["--tabbar-bg"] ?? tokens["--color-surface"];
+  // The docked tab bar shows icons only: the other tabs' icons (muted) on
+  // the bar, the current icon on its capsule, and the capsule itself must
+  // stand out from the bar (it marks the current tab together with the
+  // icon's colour and weight). The bar's colours fall back as
+  // TabBar.module.css reads them.
+  const tabbarBg = tokens["--tabbar-bg"] ?? tokens["--color-bg"];
   if (tabbarBg) {
+    const pillBg =
+      tokens["--tabbar-pill-bg"] ??
+      "color-mix(in srgb, var(--color-text) 12%, var(--color-bg))";
     const checks = [
-      ["Tab bar label", tokens["--color-text-muted"], tabbarBg, 4.5],
-      ["Current tab label", tokens["--color-text"], tabbarBg, 4.5],
+      ["Tab bar icon", tokens["--color-text-muted"], tabbarBg, 3],
       [
         "Current tab icon on its capsule",
-        tokens["--tabbar-pill-fg"] ?? tokens["--color-primary"],
-        tokens["--tabbar-pill-bg"] ?? tokens["--color-primary-soft"],
+        tokens["--tabbar-pill-fg"] ?? tokens["--color-text"],
+        pillBg,
         3,
       ],
+      ["Current tab capsule on the bar", pillBg, tabbarBg, 1.2],
     ];
     for (const [what, fg, bg, min] of checks) {
       try {

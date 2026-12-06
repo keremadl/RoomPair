@@ -1,8 +1,7 @@
 /*
  * Docked phone tab bar. Sizes come from the --tabbar-* tokens in
  * tokens.css; a language sets its look with the optional colour tokens
- *   --tabbar-bg / --tabbar-border / --tabbar-pill-bg / --tabbar-pill-fg /
- *   --tabbar-pill-shadow
+ *   --tabbar-bg / --tabbar-pill-bg / --tabbar-pill-fg / --tabbar-pill-shadow
  * (read here with a fallback, as with the other component tokens).
  */
 .bar {
@@ -11,14 +10,13 @@
   right: 0;
   bottom: 0;
   z-index: var(--z-sticky);
-  /* The bar owns the bottom strip, safe area included: like the top bar,
-     the app surface with an edge towards the page. */
+  /* The bar owns the bottom strip, safe area included. It is the page's
+     own colour, opaque, with no edge and no shadow: the page simply ends in
+     a row of icons, and content scrolls away under it. */
   padding: 0 max(var(--tabbar-inset), env(safe-area-inset-right, 0px))
     env(safe-area-inset-bottom, 0px)
     max(var(--tabbar-inset), env(safe-area-inset-left, 0px));
-  border-top: var(--surface-border-width) solid
-    var(--tabbar-border, var(--surface-border, var(--color-border)));
-  background: var(--tabbar-bg, var(--color-surface));
+  background: var(--tabbar-bg, var(--color-bg));
 }
 .bar[hidden] {
   display: none;
@@ -49,29 +47,28 @@
   margin: 0 auto;
 }
 
+/* Icons only: each tab is the full height of the row (an easy target);
+   the name is for assistive tech and the tooltip. */
 .tab {
   position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
   min-width: 0;
-  padding: 0 var(--space-1);
+  padding: 0;
   border: 0;
   border-radius: var(--radius-md);
   background: none;
   color: var(--color-text-muted);
-  font-family: var(--font-body);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-  line-height: 1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: scale var(--duration-fast) var(--ease-standard);
+}
+.tab:active {
+  scale: var(--tabbar-press-scale);
 }
 .tab[aria-current="page"] {
-  color: var(--color-text);
-  font-weight: var(--weight-bold);
+  color: var(--tabbar-pill-fg, var(--color-text));
 }
 @media (hover: hover) {
   .tab:not([aria-current="page"]):hover {
@@ -80,11 +77,14 @@
 }
 .tab:focus-visible {
   outline: none;
+}
+.tab:focus-visible .icon {
+  border-radius: var(--radius-full);
   box-shadow: var(--focus-ring);
 }
 /* The icon sits in a capsule wider than itself; the current tab's capsule
-   is filled. That fill is one element that springs between tabs (motion
-   layoutId). */
+   is filled with a quiet neutral step from the bar. That fill is one
+   element that springs between tabs (motion layoutId). */
 .icon {
   position: relative;
   display: grid;
@@ -92,15 +92,15 @@
   width: var(--tabbar-pill-width);
   height: var(--tabbar-pill-height);
 }
-.tab[aria-current="page"] .icon {
-  color: var(--tabbar-pill-fg, var(--color-primary));
-}
 .pill {
   position: absolute;
   inset: 0;
   z-index: 0;
   border-radius: var(--radius-full);
-  background: var(--tabbar-pill-bg, var(--color-primary-soft));
+  background: var(
+    --tabbar-pill-bg,
+    color-mix(in srgb, var(--color-text) 12%, var(--color-bg))
+  );
   box-shadow: var(--tabbar-pill-shadow, none);
 }
 /* Above the pill as it slides past other tabs, too. */
@@ -110,14 +110,10 @@
   width: var(--tabbar-icon-size);
   height: var(--tabbar-icon-size);
 }
-.label {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* The icon of the tab you go to hops. */
+/* The icon set has no filled variants: the current icon is drawn a little
+   heavier instead. The icon of the tab you go to hops. */
 .tab[aria-current="page"] .icon svg {
+  stroke-width: calc(var(--icon-stroke) + var(--tabbar-icon-stroke-boost));
   animation: hop var(--duration-slow) var(--ease-page);
 }
 @keyframes hop {
@@ -140,7 +136,9 @@
 .count {
   position: absolute;
   z-index: 2;
-  top: calc(var(--space-1) * -1);
+  top: calc(
+    (var(--tabbar-pill-height) - var(--tabbar-icon-size)) / 2 - var(--space-2)
+  );
   left: calc(50% + var(--tabbar-icon-size) * 0.25);
   display: inline-grid;
   place-items: center;
@@ -151,7 +149,8 @@
   background: var(--color-primary);
   color: var(--color-on-primary);
   box-shadow: 0 0 0 var(--surface-border-width)
-    var(--tabbar-bg, var(--color-surface));
+    var(--tabbar-bg, var(--color-bg));
+  font-family: var(--font-body);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   line-height: 1;

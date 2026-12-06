@@ -90,17 +90,23 @@ specimen: **/design-system#motion**):
   overshoot, so it stays inside its track.
 - **Tab bar (`TabBar`):** on phones the navigation is docked to the bottom
   edge (`--tabbar-*` tokens, specimen: **/design-system#labels**): a
-  full-width strip on a solid surface (`--tabbar-bg`, default
-  `--color-surface`) with an edge towards the page (`--tabbar-border`), no
+  full-width, opaque strip in the page's own colour (`--tabbar-bg`, default
+  `--color-bg`), so the page simply ends in a row of icons: no edge line, no
   shadow, the safe area inside it, and `--tabbar-inset` of room at the sides.
-  Items spread across the width (up to `--tabbar-max-width`); only the
-  current tab is a capsule: a fully rounded pill behind its icon
-  (`--tabbar-pill-width` × `--tabbar-pill-height`, `--tabbar-pill-*`
-  colours), which slides to the next tab with the `slide` spring. Labels
-  stay, small, under the icons; `check:design` tests them on the bar's
-  surface. Pages keep `--tabbar-clearance` (bar + safe area + a little air)
-  free at the bottom (AppShell sets it as `--main-pad-bottom`); a focused
-  page (an open conversation) hides the bar.
+  Icons only (`--tabbar-icon-size`), spread across the width (up to
+  `--tabbar-max-width`); the labels are not shown but stay each tab's
+  accessible name and tooltip, followed by its count ("Likes 2"). Other tabs'
+  icons are `--color-text-muted`; the current one is `--tabbar-pill-fg`
+  (default `--color-text`), drawn a little heavier
+  (`--tabbar-icon-stroke-boost`; the icon set has no filled variants), in a
+  neutral capsule (`--tabbar-pill-width` × `--tabbar-pill-height`,
+  `--tabbar-pill-bg`, default a 12% mix of the text colour into the page)
+  that slides to the next tab with the `slide` spring. A pressed tab scales
+  to `--tabbar-press-scale`. `check:design` tests the muted icons on the bar
+  and the current icon on its capsule at 3:1, and the capsule against the
+  bar at 1.2:1. Pages keep `--tabbar-clearance` (bar + safe area + a little
+  air) free at the bottom (AppShell sets it as `--main-pad-bottom`); a
+  focused page (an open conversation) hides the bar.
 - **Swipe deck (`SwipeHero`):** a card dragged past the edge keeps its
   release speed; one decided by a button or key leans back, then is thrown
   (`--duration-throw`, `--ease-throw`); the next card waits underneath at

@@ -33,7 +33,7 @@ export type View = "discover" | "likes" | "messages" | "profile";
 
 /**
  * The app frame: the top bar (page title, or back + title on a sub-page,
- * and the page's icons), sidebar on wide screens, the floating TabBar on
+ * and the page's icons), sidebar on wide screens, the docked TabBar on
  * phones.
  * The design language (Card) comes from data-direction; everything inside
  * reads its tokens.

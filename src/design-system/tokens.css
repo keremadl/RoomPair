@@ -254,17 +254,19 @@
   --surface-border-width: 1px;
 
   /* ───────────── Phone tab bar (TabBar) ─────────────
-   * Docked to the bottom edge, full width; the current tab's icon sits in a
-   * capsule. Colour tokens (--tabbar-bg, --tabbar-border, --tabbar-pill-*)
+   * Docked to the bottom edge, full width, icons only; the current tab's
+   * icon sits in a capsule. Colour tokens (--tabbar-bg, --tabbar-pill-*)
    * are set by the language and read with a fallback, like the component
    * tokens above. */
-  --tabbar-height: 4rem; /* the row of items, above the safe area */
-  --tabbar-inset: var(--space-3); /* room at the left and right */
+  --tabbar-height: 3.5rem; /* the row of icons, above the safe area */
+  --tabbar-inset: var(--space-4); /* room at the left and right */
   --tabbar-max-width: 32rem; /* the items' widest spread (tablets) */
-  --tabbar-pill-width: 3.5rem; /* the capsule behind the icon… */
-  --tabbar-pill-height: 2rem; /* …wider than the icon, fully rounded */
-  --tabbar-icon-size: 1.375rem; /* 22 */
+  --tabbar-pill-width: 4rem; /* the capsule behind the icon… */
+  --tabbar-pill-height: 2.5rem; /* …wider than the icon, fully rounded */
+  --tabbar-icon-size: 1.5rem; /* 24 */
+  --tabbar-icon-stroke-boost: 0.25; /* the current icon, a little heavier */
   --tabbar-badge-size: 1.125rem; /* 18 */
+  --tabbar-press-scale: 0.97; /* a tab while pressed */
 
   /* ───────────── Layers ───────────── */
 
