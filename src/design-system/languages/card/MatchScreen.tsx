@@ -73,8 +73,8 @@ export function MatchScreen({
   const prints =
     second +
     Math.max(0, lines.bottom.length - 1) * tk.letter +
-    tk.reveal * 0.75;
-  const after = prints + tk.print.duration * 0.9;
+    tk.reveal * 0.4;
+  const after = prints + tk.print.duration * 0.6;
   const at = (i: number) => after + i * tk.letter;
 
   // Before the prints arrive the two lines sit together in the middle of the

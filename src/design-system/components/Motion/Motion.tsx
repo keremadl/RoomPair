@@ -210,14 +210,14 @@ export function motionTokens() {
     /** One-off flourishes (a heart beat, the typing dots). */
     celebrate: seconds("--duration-celebrate", "900ms"),
     /** Display type: words drifting together, letters revealed one by one. */
-    drift: seconds("--duration-drift", "820ms"),
-    reveal: seconds("--duration-reveal", "480ms"),
-    letter: seconds("--stagger-letter", "90ms"),
+    drift: seconds("--duration-drift", "520ms"),
+    reveal: seconds("--duration-reveal", "320ms"),
+    letter: seconds("--stagger-letter", "55ms"),
     /** How far out (em) the outermost drifting word starts. */
     driftEm: number("--motion-distance-drift", 0.6),
     /** A photo print sliding in: where from (px) and how it settles. */
     printFrom: length("--motion-distance-print", 256),
-    print: spring("print", "640ms", 0.15),
+    print: spring("print", "480ms", 0.15),
     /** The next card waiting under the top one: its scale and drop in px. */
     deal: {
       scale: number("--motion-scale-deal", 0.94),
