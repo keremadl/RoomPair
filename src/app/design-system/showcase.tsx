@@ -39,6 +39,7 @@ import {
   SegmentedControl,
   ChoiceCards,
   TopBar,
+  TabBar,
   Progress,
   EmptyState,
   ListGroup,
@@ -236,6 +237,8 @@ const motionTokens = [
   "--spring-settle-bounce",
   "--spring-pop-duration",
   "--spring-pop-bounce",
+  "--spring-slide-duration",
+  "--spring-slide-bounce",
   "--duration-throw",
   "--ease-throw",
   "--motion-scale-deal",
@@ -290,6 +293,50 @@ function SwipeDeckSpecimen() {
   return (
     <div className={styles.deckFrame}>
       <DiscoverCard deck={deck} roomFirst />
+    </div>
+  );
+}
+
+/**
+ * TabBar: the phone's floating tab bar, docked at the bottom of a scrolling
+ * frame so the page passes under its translucent surface.
+ */
+function TabBarSpecimen() {
+  const [tab, setTab] = useState("likes");
+  return (
+    <div className={styles.tabbarFrame}>
+      <div className={styles.tabbarPage}>
+        {[
+          "/images/maya-room-1.jpg",
+          "/images/maya-1.jpg",
+          "/images/kenji-1.jpg",
+        ].map((src) => (
+          <img key={src} src={src} alt="" className={styles.tabbarPhoto} />
+        ))}
+        <Text tone="muted" size="sm">
+          The last item keeps --tabbar-clearance free, so it scrolls clear of
+          the bar.
+        </Text>
+      </div>
+      <div className={styles.tabbarDock}>
+        <TabBar
+          label="Specimen navigation"
+          placement="inline"
+          current={tab}
+          onSelect={setTab}
+          items={[
+            { id: "discover", label: "Discover", icon: <Icons.Compass /> },
+            { id: "likes", label: "Likes", icon: <Heart />, count: 8 },
+            {
+              id: "messages",
+              label: "Messages",
+              icon: <Icons.MessageCircle />,
+              count: 1,
+            },
+            { id: "profile", label: "My profile", icon: <Icons.Smile /> },
+          ]}
+        />
+      </div>
     </div>
   );
 }
@@ -976,6 +1023,9 @@ export function Showcase() {
                 }
               />
             </div>
+          </Specimen>
+          <Specimen label="TabBar · phones: a floating capsule, the current tab in a pill that springs to the next (scroll the frame: the page passes under it)">
+            <TabBarSpecimen />
           </Specimen>
           <Specimen label="Card · MatchScreen (full-screen “Team up!”: the cards knock together, the heart pops with confetti and a shock ring)">
             <MatchReplay />

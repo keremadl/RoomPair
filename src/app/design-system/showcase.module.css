@@ -508,3 +508,35 @@
   /* The card fills the screen in the app; here it gets a fixed stage. */
   --deck-stage-height: 30rem;
 }
+
+/* TabBar specimen: a phone-sized scrolling page with the bar docked at its
+   bottom, so the page passes under the translucent bar. */
+.tabbarFrame {
+  position: relative;
+  width: 100%;
+  max-width: 402px;
+  height: 26rem;
+  overflow-y: auto;
+  border: var(--surface-border-width) solid
+    var(--surface-border, var(--color-border));
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+}
+.tabbarPage {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--tabbar-clearance);
+}
+.tabbarPhoto {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+.tabbarDock {
+  position: sticky;
+  bottom: var(--tabbar-offset);
+  margin-top: calc(var(--tabbar-clearance) * -1);
+  padding: 0 var(--tabbar-inset) var(--space-4);
+}

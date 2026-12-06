@@ -201,6 +201,9 @@ export function motionTokens() {
     settle: spring("settle", "380ms", 0.15),
     /** A heart, stamp or badge popping in. */
     pop: spring("pop", "420ms", 0.4),
+    /** An indicator sliding along a bar (the tab bar's pill): barely any
+     *  overshoot, so it never leaves its track. */
+    slide: spring("slide", "380ms", 0.1),
     /** A card thrown off by a button or a key. */
     throw: seconds("--duration-throw", "380ms"),
     easeThrow: bezier(get("--ease-throw")) ?? [0.55, 0.1, 0.7, 0.5],

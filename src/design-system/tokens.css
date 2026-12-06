@@ -211,6 +211,8 @@
   --spring-settle-bounce: 0.15;
   --spring-pop-duration: 420ms; /* a heart, stamp or badge popping in */
   --spring-pop-bounce: 0.4;
+  --spring-slide-duration: 380ms; /* an indicator sliding along a bar… */
+  --spring-slide-bounce: 0.1; /* …that must stay inside it */
   /* Swipe deck (SwipeHero): a decided card is thrown off, the next one is
      dealt up from underneath. */
   --duration-throw: 380ms; /* a card thrown off by a button or a key */
@@ -251,6 +253,25 @@
   --heading-weight: 700;
   --surface-border-width: 1px;
 
+  /* ───────────── Phone tab bar (TabBar) ─────────────
+   * A capsule floating above the bottom edge. Colour tokens
+   * (--tabbar-border, --tabbar-shadow, --tabbar-pill-*) are set by the
+   * language and read with a fallback, like the component tokens above. */
+  --tabbar-height: 4rem; /* the capsule itself */
+  --tabbar-inset: var(--space-4); /* side margin to the screen edge */
+  --tabbar-offset: var(--space-3); /* gap to the bottom edge… */
+  --tabbar-max-width: 26rem; /* …and widest it gets (tablets) */
+  --tabbar-padding: var(--space-1); /* between the capsule and the pill */
+  --tabbar-gap: var(--space-1); /* between tabs */
+  --tabbar-radius: var(--radius-full);
+  --tabbar-icon-size: 1.375rem; /* 22 */
+  --tabbar-badge-size: 1.125rem; /* 18 */
+  --tabbar-blur: 20px; /* backdrop blur of the page scrolling under it */
+  --tabbar-saturate: 1.2;
+  /* How much of the surface covers that page: high enough that the labels
+     keep AA contrast over black or white (checked by check:design). */
+  --tabbar-surface-opacity: 92%;
+
   /* ───────────── Layers ───────────── */
 
   --z-base: 0;
@@ -258,6 +279,19 @@
   --z-sticky: 50;
   --z-overlay: 100;
   --z-toast: 200;
+}
+
+/* Derived tab bar tokens, recomputed inside a language so its own
+ * --tabbar-height / --tabbar-offset count. With a home indicator the bar
+ * sits on the safe area; without one, --tabbar-offset above the edge.
+ * --tabbar-clearance is what a page keeps free at its bottom so its last
+ * item scrolls clear of the bar. */
+:root,
+[data-direction] {
+  --tabbar-bottom: max(var(--tabbar-offset), env(safe-area-inset-bottom, 0px));
+  --tabbar-clearance: calc(
+    var(--tabbar-bottom) + var(--tabbar-height) + var(--space-4)
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -269,6 +303,7 @@
     --stagger-step: 0ms;
     --spring-settle-duration: 0ms;
     --spring-pop-duration: 0ms;
+    --spring-slide-duration: 0ms;
     --duration-throw: 0ms;
     --duration-celebrate: 0ms;
   }

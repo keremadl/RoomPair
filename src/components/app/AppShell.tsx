@@ -14,7 +14,13 @@ import {
   Smile,
 } from "@/design-system/icons";
 import { motion } from "motion/react";
-import { Toast, TopBar, motionTokens, springTransition } from "@/design-system";
+import {
+  TabBar,
+  Toast,
+  TopBar,
+  motionTokens,
+  springTransition,
+} from "@/design-system";
 import {
   defaultLanguage,
   directionFontVariables,
@@ -27,7 +33,8 @@ export type View = "discover" | "likes" | "messages" | "profile";
 
 /**
  * The app frame: the top bar (page title, or back + title on a sub-page,
- * and the page's icons), sidebar on wide screens, tab bar on phones.
+ * and the page's icons), sidebar on wide screens, the floating TabBar on
+ * phones.
  * The design language (Card) comes from data-direction; everything inside
  * reads its tokens.
  */
@@ -165,39 +172,19 @@ export function AppShell({
         </main>
       </div>
 
-      <nav
-        aria-label={t("Mobile navigation")}
+      <TabBar
+        label={t("Mobile navigation")}
         className={s.tabbar}
-        hidden={focused || undefined}
-      >
-        {nav.map(({ id, label, icon: Icon, count }) => (
-          <button
-            key={id}
-            type="button"
-            className={s.tab}
-            aria-current={view === id ? "page" : undefined}
-            onClick={() => onNavigate(id)}
-          >
-            {view === id && (
-              <motion.span
-                layoutId="tab-current"
-                className={s.tabPill}
-                transition={slide}
-                aria-hidden="true"
-              />
-            )}
-            <span className={s.tabIcon}>
-              <Icon aria-hidden="true" />
-              {!!count && (
-                <span key={count} className={s.tabCount}>
-                  {count}
-                </span>
-              )}
-            </span>
-            <span className={s.tabLabel}>{label}</span>
-          </button>
-        ))}
-      </nav>
+        items={nav.map(({ id, label, icon: Icon, count }) => ({
+          id,
+          label,
+          icon: <Icon aria-hidden="true" />,
+          count,
+        }))}
+        current={view}
+        onSelect={onNavigate}
+        hidden={focused}
+      />
       <Toast message={toast} />
     </div>
   );

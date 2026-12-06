@@ -84,8 +84,19 @@ specimen: **/design-system#motion**):
   and animate with `--transition-press`.
 - **Springs:** motion/react code never hard-codes stiffness or durations.
   `motionTokens()` reads the tokens (seconds, bezier arrays, and springs as
-  `settle` / `pop`), `springTransition(tk.pop, delay)` turns a spring token
-  into a transition (instant when its duration is 0).
+  `settle` / `pop` / `slide`), `springTransition(tk.pop, delay)` turns a
+  spring token into a transition (instant when its duration is 0). `slide`
+  is for an indicator moving along a bar (the tab bar's pill): almost no
+  overshoot, so it stays inside its track.
+- **Tab bar (`TabBar`):** on phones the navigation is a capsule floating
+  above the bottom edge (`--tabbar-*` tokens, specimen:
+  **/design-system#labels**). It sits on the safe area when there is one
+  (`--tabbar-bottom`), is translucent and blurred where `backdrop-filter`
+  works (solid otherwise, and under `prefers-reduced-transparency`), and its
+  surface opacity is high enough that labels pass AA over black or white
+  (`check:design` tests it). Pages keep `--tabbar-clearance` free at the
+  bottom (AppShell sets it as `--main-pad-bottom`); a focused page (an open
+  conversation) hides the bar.
 - **Swipe deck (`SwipeHero`):** a card dragged past the edge keeps its
   release speed; one decided by a button or key leans back, then is thrown
   (`--duration-throw`, `--ease-throw`); the next card waits underneath at
@@ -96,7 +107,7 @@ specimen: **/design-system#motion**):
   `--duration-celebrate` and `--ease-fall` (gravity). Animate `transform` /
   `opacity` (or the `translate` / `rotate` / `scale` properties) only.
 - **Tokens:** `--duration-fast|base|slow|page|throw|celebrate`,
-  `--ease-standard|exit|page|throw|fall`, `--spring-settle|pop-duration|bounce`,
+  `--ease-standard|exit|page|throw|fall`, `--spring-settle|pop|slide-duration|bounce`,
   `--motion-distance-page|rise|deal`, `--motion-scale-deal`, `--stagger-step`,
   `--stagger-max`. `prefers-reduced-motion` sets every duration and the
   stagger step to 0; the app also wraps motion/react in

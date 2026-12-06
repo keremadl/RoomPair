@@ -102,6 +102,7 @@ export {
 export { VisuallyHidden } from "./components/VisuallyHidden/VisuallyHidden";
 export { ListRow, ListGroup } from "./components/ListRow/ListRow";
 export { TopBar } from "./components/TopBar/TopBar";
+export { TabBar, type TabBarItem } from "./components/TabBar/TabBar";
 export { Progress } from "./components/Progress/Progress";
 export {
   ChoiceCards,

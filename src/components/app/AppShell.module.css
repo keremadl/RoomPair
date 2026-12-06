@@ -6,8 +6,6 @@
  */
 .app {
   --shell-bar-height: 64px;
-  /* Phone tab bar, without the safe area (which it adds below its tabs). */
-  --shell-tab-height: 3.875rem;
   min-height: 100dvh;
   /* A card flying off-screen must not widen the page: on phones a moment of
      horizontal overflow makes the browser zoom out and stay zoomed. */
@@ -76,88 +74,32 @@
 .main {
   /* Full-height pages (Messages) subtract these from the screen. */
   --main-pad-top: var(--space-6);
-  --main-pad-bottom: calc(var(--space-16) + var(--space-12));
+  /* Phones: the last item scrolls clear of the floating tab bar. */
+  --main-pad-bottom: var(--tabbar-clearance);
   min-width: 0;
   padding: var(--main-pad-top)
     max(var(--space-4), env(safe-area-inset-right, 0px)) var(--main-pad-bottom)
     max(var(--space-4), env(safe-area-inset-left, 0px));
   outline: none;
 }
-/* Mobile tab bar */
-.tabbar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: var(--z-sticky);
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  height: calc(var(--shell-tab-height) + env(safe-area-inset-bottom, 0px));
-  padding: var(--space-1) var(--space-1)
-    calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
-  border-top: var(--surface-border-width) solid
-    var(--surface-border, var(--color-border));
-  background: var(--color-surface-raised);
+/* Phones: the floating tab bar (TabBar); toasts sit above it. */
+.app {
+  --toast-offset: calc(
+    var(--tabbar-height) + var(--tabbar-offset) + var(--space-3)
+  );
 }
-.tab {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-height: 52px;
-  padding: var(--space-1) 0;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: none;
-  color: var(--color-text-muted);
-  font-family: var(--font-body);
-  font-size: var(--text-xs);
-  cursor: pointer;
+.app[data-focused] {
+  --toast-offset: var(--space-6);
 }
-.tab[aria-current="page"] {
-  color: var(--color-primary);
-  font-weight: var(--weight-semibold);
-}
-/* The current page's highlight: one element that slides between tabs
-   (motion layoutId), under the icon and label. */
-.tabPill,
+/* The current page's highlight in the sidebar: one element that slides
+   between items (motion layoutId), under the icon and label. */
 .sidePill {
   position: absolute;
-  inset: 0;
+  z-index: 0;
   border-radius: var(--radius-md);
   background: var(--color-primary-soft);
 }
-.tabPill,
-.sidePill {
-  z-index: 0;
-}
-/* Above the highlight as it slides past other tabs, too. */
-.tabIcon,
-.tabLabel {
-  position: relative;
-  z-index: 1;
-}
-/* The icon of the page you go to hops. */
-.tab[aria-current="page"] .tabIcon svg {
-  animation: hop var(--duration-slow) var(--ease-page);
-}
-@keyframes hop {
-  0% {
-    translate: 0 0;
-    scale: 1;
-  }
-  40% {
-    translate: 0 -0.3rem;
-    scale: 1.12;
-  }
-  100% {
-    translate: 0 0;
-    scale: 1;
-  }
-}
 /* A changed count pops (it is re-keyed by its number). */
-.tabCount,
 .count {
   animation: bump var(--duration-slow) var(--ease-page);
 }
@@ -172,22 +114,12 @@
     scale: 1;
   }
 }
-.tab:focus-visible,
 .sideItem:focus-visible,
 .help:focus-visible,
 .brandButton:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
-.tabIcon {
-  position: relative;
-  display: grid;
-}
-.tabIcon svg {
-  width: 22px;
-  height: 22px;
-}
-.tabCount,
 .count {
   display: inline-grid;
   place-items: center;
@@ -201,15 +133,13 @@
   font-weight: var(--weight-semibold);
   line-height: 1;
 }
-.tabCount {
-  position: absolute;
-  z-index: 1;
-  top: -6px;
-  right: -12px;
-}
 @media (min-width: 980px) {
-  .tabbar {
+  /* Wide screens navigate with the sidebar. */
+  .app .tabbar {
     display: none;
+  }
+  .app {
+    --toast-offset: var(--space-6);
   }
   .body {
     display: grid;
@@ -319,9 +249,6 @@
 }
 
 /* Phones, inside a conversation: no tab bar, the page runs to the bottom. */
-.tabbar[hidden] {
-  display: none;
-}
 @media (max-width: 979px) {
   .app[data-focused] .main {
     --main-pad-bottom: max(var(--space-4), env(safe-area-inset-bottom, 0px));
