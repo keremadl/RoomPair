@@ -88,15 +88,19 @@ specimen: **/design-system#motion**):
   spring token into a transition (instant when its duration is 0). `slide`
   is for an indicator moving along a bar (the tab bar's pill): almost no
   overshoot, so it stays inside its track.
-- **Tab bar (`TabBar`):** on phones the navigation is a capsule floating
-  above the bottom edge (`--tabbar-*` tokens, specimen:
-  **/design-system#labels**). It sits on the safe area when there is one
-  (`--tabbar-bottom`), is translucent and blurred where `backdrop-filter`
-  works (solid otherwise, and under `prefers-reduced-transparency`), and its
-  surface opacity is high enough that labels pass AA over black or white
-  (`check:design` tests it). Pages keep `--tabbar-clearance` free at the
-  bottom (AppShell sets it as `--main-pad-bottom`); a focused page (an open
-  conversation) hides the bar.
+- **Tab bar (`TabBar`):** on phones the navigation is docked to the bottom
+  edge (`--tabbar-*` tokens, specimen: **/design-system#labels**): a
+  full-width strip on a solid surface (`--tabbar-bg`, default
+  `--color-surface`) with an edge towards the page (`--tabbar-border`), no
+  shadow, the safe area inside it, and `--tabbar-inset` of room at the sides.
+  Items spread across the width (up to `--tabbar-max-width`); only the
+  current tab is a capsule: a fully rounded pill behind its icon
+  (`--tabbar-pill-width` × `--tabbar-pill-height`, `--tabbar-pill-*`
+  colours), which slides to the next tab with the `slide` spring. Labels
+  stay, small, under the icons; `check:design` tests them on the bar's
+  surface. Pages keep `--tabbar-clearance` (bar + safe area + a little air)
+  free at the bottom (AppShell sets it as `--main-pad-bottom`); a focused
+  page (an open conversation) hides the bar.
 - **Swipe deck (`SwipeHero`):** a card dragged past the edge keeps its
   release speed; one decided by a button or key leans back, then is thrown
   (`--duration-throw`, `--ease-throw`); the next card waits underneath at

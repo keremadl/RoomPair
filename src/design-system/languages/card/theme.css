@@ -117,7 +117,7 @@
   /* …and springs with more bounce: cards land, hearts and stamps pop. */
   --spring-settle-bounce: 0.25;
   --spring-pop-bounce: 0.5;
-  /* The tab bar's pill keeps a hint of it, but stays inside the capsule. */
+  /* The tab bar's pill keeps a hint of it, but barely overshoots its tab. */
   --spring-slide-bounce: 0.12;
 
   /* Illustrations are drawn in three palette colours: the outline keeps the
@@ -126,11 +126,11 @@
   --art-primary: var(--color-primary);
   --art-accent: var(--color-accent);
 
-  /* Phone tab bar: a soft-3D capsule floating over the page (its quiet
-     outline and thick bottom edge, plus the palette's soft drop shadow); the
-     current tab is a tinted key with a primary edge, like a chosen chip. */
+  /* Phone tab bar: docked like the top bar (the surface, a quiet edge
+     towards the page, no shadow); the current tab's icon capsule is a tinted
+     key with a primary edge, like a chosen chip. */
+  --tabbar-bg: var(--color-surface);
   --tabbar-border: var(--soft-edge);
-  --tabbar-shadow: 0 var(--press-depth) 0 var(--soft-edge), var(--shadow-lg);
   --tabbar-pill-bg: var(--color-primary-soft);
   --tabbar-pill-fg: var(--color-primary);
   --tabbar-pill-shadow:

@@ -15,10 +15,10 @@ export type TabBarItem<Id extends string = string> = {
 };
 
 /**
- * The phone tab bar: a capsule floating above the bottom edge, with side
- * margins, a translucent blurred surface (solid where blur is unsupported or
- * the user asks for less transparency) and the safe area below it. The
- * current tab sits in its own pill, which springs to the next tab.
+ * The phone tab bar, docked to the bottom edge: a full-width strip on the
+ * app surface with an edge towards the page and the safe area inside it.
+ * Items spread across the width with a little room at the sides; the
+ * current tab's icon sits in a filled capsule, which springs to the next tab.
  *
  * Pages under it keep `--tabbar-clearance` free at the bottom, so their last
  * item scrolls above the bar. `hidden` removes it (a focused page such as an
@@ -53,34 +53,36 @@ export function TabBar<Id extends string>({
       data-placement={placement}
       hidden={hidden || undefined}
     >
-      {items.map(({ id, label: name, icon, count }) => (
-        <button
-          key={id}
-          type="button"
-          className={s.tab}
-          aria-current={current === id ? "page" : undefined}
-          onClick={() => onSelect(id)}
-        >
-          {current === id && (
-            <motion.span
-              layoutId={pillId}
-              className={s.pill}
-              transition={slide}
-              aria-hidden="true"
-            />
-          )}
-          <span className={s.icon}>
-            {icon}
-            {!!count && (
-              // Re-keyed by the number, so a new one bumps the badge.
-              <span key={count} className={s.count}>
-                {count}
-              </span>
-            )}
-          </span>
-          <span className={s.label}>{name}</span>
-        </button>
-      ))}
+      <div className={s.items}>
+        {items.map(({ id, label: name, icon, count }) => (
+          <button
+            key={id}
+            type="button"
+            className={s.tab}
+            aria-current={current === id ? "page" : undefined}
+            onClick={() => onSelect(id)}
+          >
+            <span className={s.icon}>
+              {current === id && (
+                <motion.span
+                  layoutId={pillId}
+                  className={s.pill}
+                  transition={slide}
+                  aria-hidden="true"
+                />
+              )}
+              {icon}
+              {!!count && (
+                // Re-keyed by the number, so a new one bumps the badge.
+                <span key={count} className={s.count}>
+                  {count}
+                </span>
+              )}
+            </span>
+            <span className={s.label}>{name}</span>
+          </button>
+        ))}
+      </div>
     </nav>
   );
 }

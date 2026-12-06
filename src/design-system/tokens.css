@@ -254,23 +254,17 @@
   --surface-border-width: 1px;
 
   /* ───────────── Phone tab bar (TabBar) ─────────────
-   * A capsule floating above the bottom edge. Colour tokens
-   * (--tabbar-border, --tabbar-shadow, --tabbar-pill-*) are set by the
-   * language and read with a fallback, like the component tokens above. */
-  --tabbar-height: 4rem; /* the capsule itself */
-  --tabbar-inset: var(--space-4); /* side margin to the screen edge */
-  --tabbar-offset: var(--space-3); /* gap to the bottom edge… */
-  --tabbar-max-width: 26rem; /* …and widest it gets (tablets) */
-  --tabbar-padding: var(--space-1); /* between the capsule and the pill */
-  --tabbar-gap: var(--space-1); /* between tabs */
-  --tabbar-radius: var(--radius-full);
+   * Docked to the bottom edge, full width; the current tab's icon sits in a
+   * capsule. Colour tokens (--tabbar-bg, --tabbar-border, --tabbar-pill-*)
+   * are set by the language and read with a fallback, like the component
+   * tokens above. */
+  --tabbar-height: 4rem; /* the row of items, above the safe area */
+  --tabbar-inset: var(--space-3); /* room at the left and right */
+  --tabbar-max-width: 32rem; /* the items' widest spread (tablets) */
+  --tabbar-pill-width: 3.5rem; /* the capsule behind the icon… */
+  --tabbar-pill-height: 2rem; /* …wider than the icon, fully rounded */
   --tabbar-icon-size: 1.375rem; /* 22 */
   --tabbar-badge-size: 1.125rem; /* 18 */
-  --tabbar-blur: 20px; /* backdrop blur of the page scrolling under it */
-  --tabbar-saturate: 1.2;
-  /* How much of the surface covers that page: high enough that the labels
-     keep AA contrast over black or white (checked by check:design). */
-  --tabbar-surface-opacity: 92%;
 
   /* ───────────── Layers ───────────── */
 
@@ -281,16 +275,14 @@
   --z-toast: 200;
 }
 
-/* Derived tab bar tokens, recomputed inside a language so its own
- * --tabbar-height / --tabbar-offset count. With a home indicator the bar
- * sits on the safe area; without one, --tabbar-offset above the edge.
- * --tabbar-clearance is what a page keeps free at its bottom so its last
- * item scrolls clear of the bar. */
+/* Derived tab bar token, recomputed inside a language so its own
+ * --tabbar-height counts. --tabbar-clearance is what a page keeps free at
+ * its bottom so its last item scrolls clear of the docked bar (which also
+ * covers the safe area under it), with a little air above the bar. */
 :root,
 [data-direction] {
-  --tabbar-bottom: max(var(--tabbar-offset), env(safe-area-inset-bottom, 0px));
   --tabbar-clearance: calc(
-    var(--tabbar-bottom) + var(--tabbar-height) + var(--space-4)
+    var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + var(--space-4)
   );
 }
 
