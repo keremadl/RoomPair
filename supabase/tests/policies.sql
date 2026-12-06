@@ -516,6 +516,70 @@ begin
   assert (select count(*) from storage.objects where name like '%/from-ben.jpg') = 1,
     'a member cannot remove a chat photo someone else sent';
 end $$;
+
+-- Unmatch: either member ends the match; the conversation goes for both and
+-- the caller's swipe becomes a pass. Nobody else can end it.
+select pg_temp.sign_in('ben');
+insert into public.messages (match_id, body) select id, 'Hi Cem' from public.matches;
+reset role;
+select set_config('test.unmatch_id', (
+  select id::text from public.matches
+  where user_a = '22222222-2222-4222-8222-222222222222'
+    and user_b = '33333333-3333-4333-8333-333333333333'
+), true);
+set local role anon;
+select pg_temp.must_fail(
+  format($$select public.unmatch(%L)$$, current_setting('test.unmatch_id')),
+  'signed-out visitors cannot unmatch');
+set local role authenticated;
+select pg_temp.sign_in('ada');
+select pg_temp.must_fail(
+  format($$select public.unmatch(%L)$$, current_setting('test.unmatch_id')),
+  'a member cannot end someone else''s match');
+select pg_temp.sign_in('cem');
+do $$
+begin
+  perform public.unmatch('00000000-0000-4000-8000-000000000000');
+  raise exception 'RULE BROKEN: unmatch accepted an unknown match';
+exception when no_data_found then
+  null;
+end $$;
+select public.unmatch(current_setting('test.unmatch_id')::uuid);
+do $$
+begin
+  assert (select count(*) from public.matches) = 0, 'a member can unmatch their own match';
+  assert (select count(*) from public.messages) = 0, 'unmatching removes the conversation';
+  assert (select action from public.swipes
+          where target_id = '22222222-2222-4222-8222-222222222222') = 'pass',
+    'unmatching turns the caller''s swipe into a pass';
+end $$;
+do $$
+begin
+  perform public.unmatch(current_setting('test.unmatch_id')::uuid);
+  raise exception 'RULE BROKEN: unmatch ran twice';
+exception when no_data_found then
+  null;
+end $$;
+select pg_temp.sign_in('ben');
+do $$
+begin
+  assert (select count(*) from public.matches) = 0, 'the match is gone for the other person too';
+  assert (select count(*) from public.messages) = 0, 'the conversation is gone for the other person too';
+  assert (select action from public.swipes
+          where target_id = '33333333-3333-4333-8333-333333333333') = 'like',
+    'unmatching leaves the other person''s swipe alone';
+end $$;
+reset role;
+do $$
+begin
+  assert (select count(*) from public.matches where id = current_setting('test.unmatch_id')::uuid) = 0
+     and (select count(*) from public.messages where match_id = current_setting('test.unmatch_id')::uuid) = 0
+     and (select count(*) from public.conversation_reads where match_id = current_setting('test.unmatch_id')::uuid) = 0,
+    'unmatching deletes the match, its messages and read markers';
+end $$;
+set local role authenticated;
+select pg_temp.sign_in('cem');
+
 do $$
 begin
   perform public.delete_account('22222222-2222-4222-8222-222222222222');

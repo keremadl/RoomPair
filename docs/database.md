@@ -36,7 +36,7 @@ New messages and matches are pushed live (Supabase Realtime, filtered by the sam
 | `profiles`           | One row per account: answers, habits, must-haves            | Yourself; onboarded, active members; matches | Yourself, except `verified` and demo flags    |
 | `rooms`              | One listing per host, with deposit, bills, flatmates, rules | Members, when the room is available          | The owner                                     |
 | `swipes`             | A like or a pass                                            | The sender; the receiver for likes only      | The sender                                    |
-| `matches`            | A pair who liked each other                                 | The two people                               | Nobody; a trigger creates and removes them    |
+| `matches`            | A pair who liked each other                                 | The two people                               | Nobody; triggers and `public.unmatch` remove  |
 | `messages`           | Conversation inside a match                                 | The two people                               | A participant, as themselves; never edited    |
 | `conversation_reads` | When you last read a conversation                           | Yourself                                     | Yourself                                      |
 | `saved_rooms`        | Rooms you bookmarked                                        | Yourself                                     | Yourself                                      |
@@ -90,6 +90,7 @@ insert into private.moderators (user_id)
 - **Two opposite likes** create one match. Clients cannot insert matches.
 - **Undoing a like** removes the match unless the two already exchanged messages.
 - **Blocking** removes the match, its conversation and both swipes.
+- **Unmatching** (`public.unmatch(match)`, callable only by one of the two people in the match) deletes the match; its messages and read markers cascade, for both people. The caller's swipe on the other person becomes a pass (a pass never creates a match), so they do not come back in the caller's Discover; the other person's swipe is left alone. It takes the same pair lock as likes and blocks. Refused with `42501` for anyone else and `P0002` for an unknown match. The other person is not notified: Realtime only publishes inserts, so their app drops the conversation on its next read (within fifteen seconds while the tab is open). Chat photo files in the match's folder stay in storage, unreadable, as after a block.
 - **Deleting an account** (`public.delete_account()`, callable only for yourself) removes the sign-in; the profile, room, likes, matches, messages, blocks and reports cascade from it. The app deletes the member's photo files first. Supabase's advisor flags it as a `security definer` function signed-in members can call; that is intended, and it only ever acts on the caller.
 - **Demo behaviour** (second migration): nineteen demo accounts like every member who finishes onboarding, so a first mutual match is one swipe away. It is isolated so it can be dropped as a unit.
 
