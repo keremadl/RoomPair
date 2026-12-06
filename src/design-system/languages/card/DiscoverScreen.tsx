@@ -2,13 +2,19 @@
 import type { DiscoverDeck, MatchResult, Profile } from "@/lib/discover/deck";
 import type { Preferences } from "@/lib/types";
 import {
+  useLayoutEffect,
   useRef,
   useState,
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { AnimatePresence } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useTransform,
+} from "motion/react";
 import {
   Backpack,
   BadgeCheck,
@@ -57,8 +63,12 @@ import {
   FactRows,
   PullQuote,
 } from "@/design-system/components/DetailSection/DetailSection";
-import { SwipeHero } from "@/design-system/components/SwipeCard/SwipeCard";
-import { Reveal } from "@/design-system/components/Motion/Motion";
+import {
+  SwipeHero,
+  type DealPose,
+  type Decision,
+} from "@/design-system/components/SwipeCard/SwipeCard";
+import { Reveal, motionTokens } from "@/design-system/components/Motion/Motion";
 import { useText } from "@/design-system/text/TextProvider";
 import { dateLabel, useDeck, you, type Mode } from "@/lib/discover/deck";
 import {
@@ -76,6 +86,160 @@ import s from "./styles.module.css";
 import w from "./swipe.module.css";
 import { Banner } from "./components";
 
+/** Every photo on a card, in order: the room's first when the viewer is
+ *  looking for a room, then the person's, without repeats. */
+function cardShots(p: Profile, showRoom: boolean) {
+  const roomShots = showRoom
+    ? (p.room!.photos?.length ? p.room!.photos : [p.room!.photo]).map(
+        (src) => ({ src, alt: p.room!.title, room: true }),
+      )
+    : [];
+  const personShots = (p.photos.length ? p.photos : [p.photo]).map((src) => ({
+    src,
+    alt: p.name,
+    room: false,
+  }));
+  return [...roomShots, ...personShots].filter(
+    (shot, i, all) => all.findIndex((x) => x.src === shot.src) === i,
+  );
+}
+
+/**
+ * The front of a Discover card: the photo and the few facts that decide.
+ * The top card is interactive (photo steps, info button); the card waiting
+ * underneath is the same face, still.
+ */
+function CardFace({
+  profile: p,
+  match: m,
+  roomFirst,
+  preview,
+  shot = 0,
+  onStep,
+  onInfo,
+}: {
+  profile: Profile;
+  match: MatchResult;
+  roomFirst: boolean;
+  preview: boolean;
+  shot?: number;
+  /** Steps through the photos; without it the face is still. */
+  onStep?: (by: number) => void;
+  onInfo?: () => void;
+}) {
+  const t = useText();
+  const showRoom = roomFirst && !!p.room;
+  const moveIn = dateLabel(p.moveDate);
+  const shots = cardShots(p, showRoom);
+  const index = Math.min(shot, shots.length - 1);
+  const current = shots[index];
+  // A drag that ends over a tap zone must not count as a tap.
+  const downX = useRef(0);
+  const rememberPointerDown = (e: PointerEvent) => {
+    downX.current = e.clientX;
+  };
+  const stepOnTap = (e: MouseEvent, by: number) => {
+    if (Math.abs(e.clientX - downX.current) < 10 || e.detail === 0)
+      onStep?.(by);
+  };
+  return (
+    <article
+      className={w.photoCard}
+      aria-label={`${p.name}, ${p.age}`}
+      data-shots={shots.length > 1 || undefined}
+    >
+      <img
+        className={w.photo}
+        src={current.src}
+        alt={current.alt}
+        draggable={false}
+      />
+      {shots.length > 1 && (
+        <>
+          <div className={w.bars} aria-hidden="true">
+            {shots.map((x, i) => (
+              <span key={x.src} data-on={i === index || undefined} />
+            ))}
+          </div>
+          {onStep && (
+            <>
+              <button
+                type="button"
+                className={w.tapPrev}
+                aria-label={t("Previous photo")}
+                disabled={index === 0}
+                onPointerDown={rememberPointerDown}
+                onClick={(e) => stepOnTap(e, -1)}
+              />
+              <button
+                type="button"
+                className={w.tapNext}
+                aria-label={t("Next photo")}
+                disabled={index === shots.length - 1}
+                onPointerDown={rememberPointerDown}
+                onClick={(e) => stepOnTap(e, 1)}
+              />
+            </>
+          )}
+        </>
+      )}
+      {showRoom && (
+        <span className={w.price}>
+          €{p.room!.price}
+          <small>{t("/month")}</small>
+        </span>
+      )}
+      <div className={w.overlay}>
+        <div className={w.who}>
+          {showRoom && current.room && (
+            <img
+              className={w.face}
+              src={p.photo}
+              alt={p.name}
+              draggable={false}
+            />
+          )}
+          <div className={w.text}>
+            <h2 className={w.name}>
+              {p.name}, {p.age}
+              {p.verified && (
+                <BadgeCheck className={w.verified} aria-label={t("Verified")} />
+              )}
+            </h2>
+            <p className={w.line}>
+              {!preview && (
+                <span className={w.fit}>
+                  {m.score}% {t("fit")}
+                </span>
+              )}
+              {showRoom ? (
+                <span>{t("From {date}", { date: moveIn })}</span>
+              ) : (
+                <span>
+                  €{p.budget[0]}–{p.budget[1]} · {p.neighborhood}
+                </span>
+              )}
+            </p>
+          </div>
+          {onInfo && (
+            <button
+              type="button"
+              className={w.info}
+              aria-label={t("More about {name}", { name: p.name })}
+              onClick={onInfo}
+            >
+              <ChevronDown />
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** How far a drag (px) must go before the card underneath is fully up. */
+const LIFT_AT = 120;
+
 /**
  * The swipeable card and its actions. Controlled: pass a deck.
  *
@@ -85,6 +249,11 @@ import { Banner } from "./components";
  * - otherwise (the viewer has a room): the person's photo fills the card,
  *   name, age, fit and budget on it.
  * Details open from the info button; the card itself stays simple.
+ *
+ * The next card (deck.next) waits underneath, a little smaller; dragging
+ * the top card lifts it, and a decision deals it up into place. The round
+ * button of a decision gives a small kick (a heart beat, a shaken X),
+ * whichever way the decision was made.
  */
 export function DiscoverCard({
   deck,
@@ -103,58 +272,91 @@ export function DiscoverCard({
   onInfo?: () => void;
 }) {
   const t = useText();
-  const { profile: p, match: m } = deck;
-  const decide = deck.decide;
-  const showRoom = roomFirst && !!p.room;
-  const moveIn = dateLabel(p.moveDate);
-  // Every photo on the card, in order: the room's photos first when the
-  // viewer is looking for a room, then the person's. Tap right / left to step.
-  const roomShots = showRoom
-    ? (p.room!.photos?.length ? p.room!.photos : [p.room!.photo]).map(
-        (src) => ({ src, alt: p.room!.title, room: true }),
-      )
-    : [];
-  const personShots = (p.photos.length ? p.photos : [p.photo]).map((src) => ({
-    src,
-    alt: p.name,
-    room: false,
-  }));
-  const shots = [...roomShots, ...personShots].filter(
-    (shot, i, all) => all.findIndex((x) => x.src === shot.src) === i,
-  );
+  const tk = motionTokens();
+  const { profile: p, match: m, next } = deck;
   // Back to the first photo whenever a new card comes up.
   const [pos, setPos] = useState({ key: deck.cardKey, i: 0 });
-  const shot = pos.key === deck.cardKey ? Math.min(pos.i, shots.length - 1) : 0;
-  const current = shots[shot];
+  const shot = pos.key === deck.cardKey ? pos.i : 0;
+  const shotCount = cardShots(p, roomFirst && !!p.room).length;
   const step = (by: number) =>
     setPos({
       key: deck.cardKey,
-      i: Math.max(0, Math.min(shots.length - 1, shot + by)),
+      i: Math.max(0, Math.min(shotCount - 1, shot + by)),
     });
-  // A drag that ends over a tap zone must not count as a tap.
-  const downX = useRef(0);
-  const rememberPointerDown = (e: PointerEvent) => {
-    downX.current = e.clientX;
-  };
-  const stepOnTap = (e: MouseEvent, by: number) => {
-    if (Math.abs(e.clientX - downX.current) < 10 || e.detail === 0) step(by);
-  };
+
+  // The card underneath rises as the top card is dragged away.
+  const lift = useMotionValue(0);
+  const underScale = useTransform(lift, [0, LIFT_AT], [tk.deal.scale, 1]);
+  const underY = useTransform(lift, [0, LIFT_AT], [tk.deal.y, 0]);
+  // A new top card starts exactly where the card underneath was (however
+  // the decision was made: drag, button or key), then the lift resets for
+  // the card after it.
+  const [dealt, setDealt] = useState<{
+    key: string;
+    under: boolean;
+    from?: DealPose;
+  }>({ key: deck.cardKey, under: !!next });
+  if (dealt.key !== deck.cardKey)
+    setDealt({
+      key: deck.cardKey,
+      under: !!next,
+      from: dealt.under
+        ? { scale: underScale.get(), y: underY.get() }
+        : { ...tk.deal, opacity: 0 },
+    });
+  useLayoutEffect(() => {
+    lift.jump(0);
+  }, [deck.cardKey, lift]);
+  const decide = deck.decide;
+
+  // Which round button acknowledges the last decision (not on first load).
+  const [firstKey] = useState(deck.cardKey);
+  const kicked =
+    deck.cardKey === firstKey
+      ? undefined
+      : deck.exitDirection > 0
+        ? "like"
+        : deck.exitDirection < 0
+          ? "pass"
+          : undefined;
+  // Re-keyed on each decision, so the kick plays again.
+  const glyph = (kind: Decision, icon: ReactNode) => (
+    <span
+      key={kicked === kind ? deck.cardKey : kind}
+      className={w.glyph}
+      data-kick={kicked === kind ? "" : undefined}
+    >
+      {icon}
+    </span>
+  );
+
   return (
     <div className={w.wrap}>
       <div className={w.stage}>
+        {next && !preview && (
+          <motion.div
+            className={w.under}
+            style={{ scale: underScale, y: underY }}
+            aria-hidden="true"
+            inert
+          >
+            <CardFace
+              profile={next.profile}
+              match={next.match}
+              roomFirst={roomFirst}
+              preview={preview}
+            />
+          </motion.div>
+        )}
         <AnimatePresence initial={false} custom={deck.exitDirection}>
           <SwipeHero
             key={deck.cardKey}
             className={w.card}
             onDecision={decide}
             tilt={14}
-            spring={{ stiffness: 320, damping: 24 }}
-            exit={(dir) => ({
-              x: dir * 480,
-              rotate: dir * 20,
-              opacity: 0,
-              transition: { duration: 0.3 },
-            })}
+            enterFrom={deck.enterDirection}
+            dealFrom={dealt.from}
+            onDragOffset={(x) => lift.set(Math.min(Math.abs(x), LIFT_AT))}
             stamps={{
               like: {
                 className: `${s.stamp} ${s.stampLike}`,
@@ -166,96 +368,15 @@ export function DiscoverCard({
               },
             }}
           >
-            <article
-              className={w.photoCard}
-              aria-label={`${p.name}, ${p.age}`}
-              data-shots={shots.length > 1 || undefined}
-            >
-              <img
-                className={w.photo}
-                src={current.src}
-                alt={current.alt}
-                draggable={false}
-              />
-              {shots.length > 1 && (
-                <>
-                  <div className={w.bars} aria-hidden="true">
-                    {shots.map((x, i) => (
-                      <span key={x.src} data-on={i === shot || undefined} />
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    className={w.tapPrev}
-                    aria-label={t("Previous photo")}
-                    disabled={shot === 0}
-                    onPointerDown={rememberPointerDown}
-                    onClick={(e) => stepOnTap(e, -1)}
-                  />
-                  <button
-                    type="button"
-                    className={w.tapNext}
-                    aria-label={t("Next photo")}
-                    disabled={shot === shots.length - 1}
-                    onPointerDown={rememberPointerDown}
-                    onClick={(e) => stepOnTap(e, 1)}
-                  />
-                </>
-              )}
-              {showRoom && (
-                <span className={w.price}>
-                  €{p.room!.price}
-                  <small>{t("/month")}</small>
-                </span>
-              )}
-              <div className={w.overlay}>
-                <div className={w.who}>
-                  {showRoom && current.room && (
-                    <img
-                      className={w.face}
-                      src={p.photo}
-                      alt={p.name}
-                      draggable={false}
-                    />
-                  )}
-                  <div className={w.text}>
-                    <h2 className={w.name}>
-                      {p.name}, {p.age}
-                      {p.verified && (
-                        <BadgeCheck
-                          className={w.verified}
-                          aria-label={t("Verified")}
-                        />
-                      )}
-                    </h2>
-                    <p className={w.line}>
-                      {!preview && (
-                        <span className={w.fit}>
-                          {m.score}% {t("fit")}
-                        </span>
-                      )}
-                      {showRoom ? (
-                        <span>{t("From {date}", { date: moveIn })}</span>
-                      ) : (
-                        <span>
-                          €{p.budget[0]}–{p.budget[1]} · {p.neighborhood}
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                  {onInfo && (
-                    <button
-                      type="button"
-                      className={w.info}
-                      aria-label={t("More about {name}", { name: p.name })}
-                      onClick={onInfo}
-                    >
-                      <ChevronDown />
-                    </button>
-                  )}
-                </div>
-              </div>
-            </article>
+            <CardFace
+              profile={p}
+              match={m}
+              roomFirst={roomFirst}
+              preview={preview}
+              shot={shot}
+              onStep={step}
+              onInfo={onInfo}
+            />
           </SwipeHero>
         </AnimatePresence>
       </div>
@@ -281,7 +402,7 @@ export function DiscoverCard({
             onClick={() => decide("pass")}
             aria-label={t("Skip")}
           >
-            <X />
+            {glyph("pass", <X />)}
           </button>
           <button
             type="button"
@@ -290,7 +411,7 @@ export function DiscoverCard({
             onClick={() => decide("like")}
             aria-label={t("Team up")}
           >
-            <Heart />
+            {glyph("like", <Heart />)}
           </button>
         </div>
       )}

@@ -138,7 +138,10 @@ function RoomPairApp() {
   const [pendingReplies, setPendingReplies] = useState<Record<string, number>>(
     {},
   );
+  // Where the last card went (1 like, -1 skip, 0 back into the deck on
+  // undo) and where the top card came from (0 dealt, ±1 back from a side).
   const [direction, setDirection] = useState(1);
+  const [enterFrom, setEnterFrom] = useState(0);
   const [toast, setToast] = useState("");
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const replyTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -301,6 +304,7 @@ function RoomPairApp() {
       return;
     }
     setDirection(action === "like" ? 1 : -1);
+    setEnterFrom(0);
     setState((st) => ({
       ...st,
       decisions: [
@@ -324,7 +328,10 @@ function RoomPairApp() {
   function undo() {
     if (!state.decisions.length) return;
     const last = state.decisions.at(-1)!;
-    setDirection(-1);
+    // The card on top goes back into the deck; the undone one comes back
+    // in from the side it left on.
+    setDirection(0);
+    setEnterFrom(last.action === "like" ? 1 : -1);
     setState((st) => ({
       ...st,
       decisions: st.decisions.slice(0, -1),
@@ -487,6 +494,8 @@ function RoomPairApp() {
         match: current.match,
         cardKey: `${current.profile.id}-${state.decisions.length}`,
         exitDirection: direction,
+        enterDirection: enterFrom,
+        next: queue[1],
         canUndo: state.decisions.length > 0,
         decide: (d) => decide(d),
         undo,

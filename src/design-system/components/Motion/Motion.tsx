@@ -170,12 +170,80 @@ export function motionTokens() {
       : (document.querySelector("[data-direction]") ??
         document.documentElement);
   const get = (name: string) => (el ? read(el, name) : "");
+  const seconds = (name: string, fallback: string) =>
+    toMs(get(name) || fallback) / 1000;
+  const number = (name: string, fallback: number) => {
+    const n = parseFloat(get(name));
+    return Number.isFinite(n) ? n : fallback;
+  };
+  const spring = (name: string, duration: string, bounce: number) =>
+    toSpring(
+      seconds(`--spring-${name}-duration`, duration),
+      number(`--spring-${name}-bounce`, bounce),
+    );
+  const rem = el
+    ? parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+    : 16;
+  const length = (name: string, fallback: number) => {
+    const v = get(name);
+    const n = parseFloat(v);
+    if (!Number.isFinite(n)) return fallback;
+    return v.endsWith("rem") ? n * rem : n;
+  };
   return {
-    base: toMs(get("--duration-base") || "200ms") / 1000,
-    page: toMs(get("--duration-page") || "260ms") / 1000,
+    base: seconds("--duration-base", "200ms"),
+    page: seconds("--duration-page", "260ms"),
     ease: bezier(get("--ease-standard")) ?? [0.2, 0, 0, 1],
     easePage: bezier(get("--ease-page")) ?? [0.2, 0, 0, 1],
     easeExit: bezier(get("--ease-exit")) ?? [0.3, 0, 1, 1],
     rise: get("--motion-distance-rise") || "0.5rem",
+    /** A card or an indicator coming to rest. */
+    settle: spring("settle", "380ms", 0.15),
+    /** A heart, stamp or badge popping in. */
+    pop: spring("pop", "420ms", 0.4),
+    /** An indicator sliding along a bar (the tab bar's pill): barely any
+     *  overshoot, so it never leaves its track. */
+    slide: spring("slide", "380ms", 0.1),
+    /** A card thrown off by a button or a key. */
+    throw: seconds("--duration-throw", "380ms"),
+    easeThrow: bezier(get("--ease-throw")) ?? [0.55, 0.1, 0.7, 0.5],
+    /** One-off flourishes (a heart beat, confetti). */
+    celebrate: seconds("--duration-celebrate", "900ms"),
+    easeFall: bezier(get("--ease-fall")) ?? [0.45, 0, 0.9, 0.55],
+    /** The next card waiting under the top one: its scale and drop in px. */
+    deal: {
+      scale: number("--motion-scale-deal", 0.94),
+      y: length("--motion-distance-deal", 16),
+    },
   };
+}
+
+/** A spring from motion tokens; an instant change when the duration is 0. */
+export type SpringToken = {
+  duration: number;
+  bounce: number;
+  /** The same spring as stiffness/damping, for drag snap-back. */
+  stiffness: number;
+  damping: number;
+};
+
+function toSpring(duration: number, bounce: number): SpringToken {
+  // motion/react's own conversion from a visual duration and a bounce.
+  const root = (2 * Math.PI) / Math.max(duration * 1.2, 0.001);
+  const stiffness = root * root;
+  const damping =
+    2 * Math.min(1, Math.max(0.05, 1 - bounce)) * Math.sqrt(stiffness);
+  return { duration, bounce, stiffness, damping };
+}
+
+/** A motion/react transition for a spring token (instant when it is 0). */
+export function springTransition(spring: SpringToken, delay = 0) {
+  return spring.duration === 0
+    ? { duration: 0 }
+    : {
+        type: "spring" as const,
+        visualDuration: spring.duration,
+        bounce: spring.bounce,
+        delay,
+      };
 }
