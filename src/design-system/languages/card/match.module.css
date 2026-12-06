@@ -1,286 +1,167 @@
 /* MatchScreen: the full-screen "Team up!" moment. Tokens only. */
 .screen {
+  /* One photo print's width; the space between the two lines follows it. */
+  --print-w: min(11.5rem, 44vw, 22dvh);
+  /* The screen is its own small theme: the core controls inside it (the
+     close and send buttons, the chips) take the field's colours. */
+  --color-text: var(--match-fg);
+  --color-text-muted: var(--match-fg);
+  --color-surface-raised: var(--match-field);
+  --color-surface-sunken: var(--match-field-border);
+  --color-primary: var(--match-title);
+  --control-border: var(--match-field-border);
+  --control-shadow: 0 var(--press-depth) 0 var(--match-edge);
+  --chip-shadow: 0 var(--press-depth) 0 var(--match-edge);
+  --focus-ring: 0 0 0 3px var(--match-bg), 0 0 0 6px var(--match-title);
+
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-5);
+  gap: var(--space-6);
   min-height: 100dvh;
-  padding: var(--space-12) var(--space-5)
-    calc(var(--space-8) + env(safe-area-inset-bottom, 0px));
+  padding: calc(env(safe-area-inset-top, 0px) + var(--space-12)) var(--space-5)
+    calc(env(safe-area-inset-bottom, 0px) + var(--space-6));
   overflow: hidden;
   background: var(--match-bg);
   color: var(--match-fg);
   font-family: var(--font-body);
   text-align: center;
 }
-/* Level-up rings behind the cards */
-.rings {
+.close {
   position: absolute;
-  top: 30%;
-  left: 50%;
-  width: 46rem;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: var(--radius-full);
-  background: repeating-radial-gradient(
-    circle,
-    color-mix(in srgb, var(--match-fg) 9%, transparent) 0 3.5rem,
-    transparent 3.5rem 7rem
-  );
-  pointer-events: none;
+  z-index: 2;
+  top: calc(env(safe-area-inset-top, 0px) + var(--space-3));
+  left: var(--space-3);
 }
 
-/* Two character cards locking together */
-.cards {
-  position: relative;
-  width: 100%;
-  max-width: 20rem;
-  height: 14.5rem;
-}
-.card {
-  position: absolute;
-  top: 0;
-  width: 9.5rem;
-  aspect-ratio: 3 / 4;
+/* Display type over two lines, the prints between them */
+.hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   margin: 0;
+  color: var(--match-title);
+  font-family: var(--font-heading);
+  font-size: var(--text-display);
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1;
+}
+.line {
+  position: relative;
+  display: block;
+  white-space: nowrap;
+}
+.unit {
+  display: inline-block;
+  white-space: pre;
+}
+.prints {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: calc(var(--print-w) * 1.75);
+  height: calc(var(--print-w) * 1.7);
+  margin: var(--space-1) 0;
+}
+.print {
+  position: absolute;
+  display: block;
+  width: var(--print-w);
+  aspect-ratio: 4 / 5;
+}
+.print[data-side="you"] {
+  top: 0;
+  left: 0;
+}
+.print[data-side="them"] {
+  right: 0;
+  bottom: 0;
+}
+/* A photo print: a light frame and Card's soft bottom edge, tilted. */
+.tilt {
+  display: block;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
-  border: 4px solid var(--color-photo-frame);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-sunken);
-  box-shadow: var(--press-shadow, var(--shadow-lg));
+  border: var(--space-1) solid var(--color-photo-frame);
+  border-radius: var(--radius-md);
+  background: var(--match-field);
+  box-shadow: 0 var(--press-depth) 0 var(--match-edge);
 }
-.card[data-side="left"] {
-  right: 50%;
-  margin-right: -1rem;
+.print[data-side="you"] .tilt {
+  rotate: -7deg;
 }
-.card[data-side="right"] {
-  left: 50%;
-  margin-left: -1rem;
+.print[data-side="them"] .tilt {
+  rotate: 6deg;
 }
-.card img {
+.tilt img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.tag {
-  position: absolute;
-  left: var(--space-2);
-  bottom: var(--space-2);
-  max-width: calc(100% - var(--space-4));
-  padding: 0 var(--space-2);
-  overflow: hidden;
-  border: var(--control-border-width) solid
-    var(--surface-border, var(--color-border-strong));
-  border-radius: var(--radius-full);
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-  line-height: 1.6;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.heart {
-  position: absolute;
-  top: 42%;
-  left: 50%;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 4rem;
-  height: 4rem;
-  margin: -2rem 0 0 -2rem;
-  border: 3px solid var(--surface-border, var(--color-border-strong));
-  border-radius: var(--radius-full);
-  background: var(--xp, var(--color-accent));
-  color: var(--color-on-xp);
-  box-shadow: var(--press-shadow, var(--shadow-md));
-}
-.heart svg {
-  width: 1.9rem;
-  height: 1.9rem;
-}
-/* After landing, the heart keeps a slow, quiet beat. */
-.beat {
-  display: grid;
-  place-items: center;
-  animation: beat calc(var(--duration-celebrate) * 2.4) var(--ease-standard)
-    calc(var(--duration-celebrate) * 1.5) infinite;
-}
-@keyframes beat {
-  0%,
-  40%,
-  100% {
-    scale: 1;
-  }
-  10% {
-    scale: 1.18;
-  }
-  22% {
-    scale: 0.96;
-  }
-  30% {
-    scale: 1.08;
-  }
-}
 
-/* Where the cards touch: a shock ring and a burst of confetti, from the
-   heart's centre. Only rendered when motion is allowed. */
-.shock,
-.confetti {
-  position: absolute;
-  top: 42%;
-  left: 50%;
-  z-index: 1;
-  pointer-events: none;
-}
-.shock {
-  width: 6rem;
-  height: 6rem;
-  margin: -3rem 0 0 -3rem;
-  border: 3px solid var(--xp, var(--color-accent));
-  border-radius: var(--radius-full);
-}
-.confetti {
-  width: 0.875rem;
-  height: 0.875rem;
-  margin: -0.4375rem 0 0 -0.4375rem;
-  background: var(--xp, var(--color-accent));
-}
-.confetti[data-tone="1"] {
-  background: var(--match-fg);
-}
-.confetti[data-tone="2"] {
-  background: var(--color-accent);
-}
-.confetti[data-kind="strip"] {
-  width: 0.5rem;
-  height: 1.2rem;
-  margin: -0.6rem 0 0 -0.25rem;
-  border-radius: var(--radius-sm);
-}
-.confetti[data-kind="dot"] {
-  border-radius: var(--radius-full);
-}
-/* A petal: round on three corners */
-.confetti[data-kind="petal"] {
-  border-radius: var(--radius-full) var(--radius-full) 0 var(--radius-full);
-}
-.spark {
-  position: absolute;
-  z-index: 2;
-  color: var(--xp, var(--color-accent));
-}
-.spark svg {
-  width: 1.75rem;
-  height: 1.75rem;
-}
-.spark[data-spark="0"] {
-  top: -0.75rem;
-  left: 8%;
-}
-.spark[data-spark="1"] {
-  top: 10%;
-  right: 4%;
-}
-.spark[data-spark="2"] {
-  bottom: 0;
-  left: 46%;
-}
-
-/* "Team up!" lands like the swipe stamp */
-.title {
-  position: relative;
-  margin: var(--space-2) 0 0;
-  padding: var(--space-1) var(--space-6);
-  border: 3px solid var(--surface-border, var(--color-border-strong));
-  border-radius: var(--radius-md);
-  background: var(--xp, var(--color-accent));
-  color: var(--color-on-xp);
-  font-family: var(--font-heading);
-  font-size: var(--text-4xl);
-  font-weight: var(--heading-weight);
-  letter-spacing: var(--tracking-tight);
-  line-height: 1.1;
-  box-shadow: var(--press-shadow, var(--shadow-md));
-}
-.lead {
-  position: relative;
-  max-width: 22rem;
+/* A quiet line, the first message and the quick starters */
+.foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 24rem;
 }
 .lead p {
   margin: 0;
-  font-size: var(--text-lg);
-}
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-  margin-top: var(--space-3) !important;
-}
-.fact {
-  padding: 0 var(--space-3);
-  border: 2px solid color-mix(in srgb, var(--match-fg) 45%, transparent);
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--match-fg) 14%, transparent);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-  line-height: 1.8;
-}
-
-/* First message */
-.compose {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  max-width: 24rem;
-  margin-top: var(--space-2);
-}
-.compose input {
-  flex: 1;
-  min-width: 0;
-  min-height: var(--control-md);
-  padding: 0 var(--space-4);
-  border: var(--control-border-width) solid
-    var(--surface-border, var(--color-border-strong));
-  border-radius: var(--radius-full);
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--text-md);
-  box-shadow: var(--press-shadow, var(--shadow-sm));
-  outline: none;
-}
-.starters {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-  max-width: 24rem;
-}
-.later {
-  position: relative;
-  margin-top: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  border: 0;
-  border-radius: var(--radius-full);
-  background: none;
-  color: var(--match-fg);
-  font-family: var(--font-body);
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
+  line-height: var(--leading-snug);
 }
-.later:focus-visible {
+.lead .facts {
+  margin-top: var(--space-1);
+  color: var(--match-subtle);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+.compose {
+  position: relative;
+  width: 100%;
+}
+.compose input {
+  width: 100%;
+  min-height: calc(var(--control-md) + var(--space-1));
+  padding: 0 calc(var(--control-md) + var(--space-2)) 0 var(--space-5);
+  border: var(--control-border-width) solid var(--match-field-border);
+  border-radius: var(--radius-full);
+  background: var(--match-field);
+  color: var(--match-fg);
+  font: inherit;
+  font-size: var(--text-md);
+  box-shadow: 0 var(--press-depth) 0 var(--match-edge);
   outline: none;
+}
+.compose input::placeholder {
+  color: var(--match-subtle);
+  opacity: 1;
+}
+.compose input:focus-visible {
   box-shadow: var(--focus-ring);
+}
+.send {
+  position: absolute;
+  top: 50%;
+  right: var(--space-1);
+  translate: 0 -50%;
+}
+.starters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.starter {
+  display: inline-flex;
 }

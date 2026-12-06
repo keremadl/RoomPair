@@ -131,6 +131,11 @@
   --text-2xl: 1.75rem; /* 28 — section title */
   --text-3xl: 2.25rem; /* 36 — page title */
   --text-4xl: 3rem; /*    48 — hero */
+  --text-display: clamp(
+    3.5rem,
+    21vw,
+    6.5rem
+  ); /* 56–104 — one-off display type (the match screen) */
 
   --weight-regular: 400;
   --weight-medium: 500;
@@ -219,14 +224,19 @@
   --ease-throw: cubic-bezier(0.55, 0.1, 0.7, 0.5); /* speeds up as it leaves */
   --motion-scale-deal: 0.94; /* the next card waiting under the top one */
   --motion-distance-deal: 1rem; /* …and how far lower it sits */
-  /* One-off flourishes: a heart beat, a burst of confetti, a ring pulse */
+  /* One-off flourishes: a heart beat, the typing dots */
   --duration-celebrate: 900ms;
-  --ease-fall: cubic-bezier(
-    0.45,
-    0,
-    0.9,
-    0.55
-  ); /* gravity: slow, then faster */
+  /* Display type and photo prints arriving (the match screen): the words of
+     the first line drift in from apart and settle, the second line is
+     revealed letter by letter, then two photo prints slide in with the
+     print spring while the lines make room. */
+  --duration-drift: 520ms; /* words drifting together and settling */
+  --duration-reveal: 320ms; /* a letter or a quiet line fading in */
+  --stagger-letter: 55ms; /* between letters (and the lines after them) */
+  --motion-distance-drift: 0.6em; /* how far out the outermost word starts */
+  --motion-distance-print: 16rem; /* where a photo print slides in from */
+  --spring-print-duration: 640ms; /* a photo print settling into place */
+  --spring-print-bounce: 0.15;
   /* Press feedback: every pressable uses this with --control-press */
   --transition-press:
     transform var(--duration-fast) var(--ease-standard),
@@ -300,5 +310,9 @@
     --spring-slide-duration: 0ms;
     --duration-throw: 0ms;
     --duration-celebrate: 0ms;
+    --duration-drift: 0ms;
+    --duration-reveal: 0ms;
+    --stagger-letter: 0ms;
+    --spring-print-duration: 0ms;
   }
 }

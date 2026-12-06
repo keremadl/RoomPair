@@ -141,7 +141,17 @@ const rampSteps: Record<(typeof ramps)[number], (string | number)[]> = {
   coral: [50, 100, 200, 300, 400, 500, 600, 700],
 };
 
-const typeScale = ["4xl", "3xl", "2xl", "xl", "lg", "md", "sm", "xs"] as const;
+const typeScale = [
+  "display",
+  "4xl",
+  "3xl",
+  "2xl",
+  "xl",
+  "lg",
+  "md",
+  "sm",
+  "xs",
+] as const;
 const spaceScale = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16];
 const radii = ["sm", "md", "lg", "xl", "full"];
 const shadows = ["sm", "md", "lg", "overlay"];
@@ -244,7 +254,13 @@ const motionTokens = [
   "--motion-scale-deal",
   "--motion-distance-deal",
   "--duration-celebrate",
-  "--ease-fall",
+  "--duration-drift",
+  "--duration-reveal",
+  "--stagger-letter",
+  "--motion-distance-drift",
+  "--motion-distance-print",
+  "--spring-print-duration",
+  "--spring-print-bounce",
 ];
 
 /** Springs: a card settling into place, a heart popping on it. */
@@ -671,8 +687,8 @@ export function Showcase() {
           title="Typography"
           intro={
             direction
-              ? `${direction.principles.find((pr) => pr.label === "Type")?.value ?? ""} Eight sizes; 12px is the floor.`
-              : "Manrope for headings, DM Sans for everything else. Eight sizes; 12px is the floor."
+              ? `${direction.principles.find((pr) => pr.label === "Type")?.value ?? ""} Eight sizes and one display size (the match screen); 12px is the floor.`
+              : "Manrope for headings, DM Sans for everything else. Eight sizes and one display size; 12px is the floor."
           }
         >
           <Stack gap={4}>
@@ -682,18 +698,27 @@ export function Showcase() {
                 <span
                   style={{
                     fontSize: `var(--text-${size})`,
-                    fontFamily: ["4xl", "3xl", "2xl", "xl"].includes(size)
+                    fontFamily: ["display", "4xl", "3xl", "2xl", "xl"].includes(
+                      size,
+                    )
                       ? "var(--font-heading)"
                       : undefined,
-                    fontWeight: ["4xl", "3xl", "2xl", "xl"].includes(size)
+                    fontWeight: ["display", "4xl", "3xl", "2xl", "xl"].includes(
+                      size,
+                    )
                       ? 700
                       : 400,
-                    letterSpacing: ["4xl", "3xl", "2xl"].includes(size)
+                    letterSpacing: ["display", "4xl", "3xl", "2xl"].includes(
+                      size,
+                    )
                       ? "var(--tracking-tight)"
                       : undefined,
+                    lineHeight: size === "display" ? 1 : undefined,
                   }}
                 >
-                  Good people. Better living.
+                  {size === "display"
+                    ? "Team up!"
+                    : "Good people. Better living."}
                 </span>
               </div>
             ))}
@@ -1030,7 +1055,7 @@ export function Showcase() {
           <Specimen label="TabBar · phones: docked to the bottom edge in the page's colour, icons only, the current tab's icon in a neutral capsule that springs to the next (scroll the frame: the last item clears the bar)">
             <TabBarSpecimen />
           </Specimen>
-          <Specimen label="Card · MatchScreen (full-screen “Team up!”: the cards knock together, the heart pops with confetti and a shock ring)">
+          <Specimen label="Card · MatchScreen (full-screen “Team up!” on a deep field: the first line drifts together, the second is revealed letter by letter, two photo prints slide in between them, then the first message; Replay to watch it again)">
             <MatchReplay />
           </Specimen>
           <Specimen label="Card · DeckEnd (where the swipe card was, once the deck is empty; the hand is dealt)">

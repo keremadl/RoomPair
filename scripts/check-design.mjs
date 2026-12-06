@@ -224,6 +224,13 @@ const pairs = [
   ["--color-on-inverse", "--color-surface-inverse", 4.5],
   ["--color-on-danger", "--color-danger", 4.5],
   ["--match-fg", "--match-bg", 4.5],
+  // The match screen: display type (large, so 3:1) on the deep field, the
+  // body text and the quiet text (placeholder, facts) on the field and on
+  // the input / chip fill.
+  ["--match-title", "--match-bg", 3],
+  ["--match-fg", "--match-field", 4.5],
+  ["--match-subtle", "--match-bg", 4.5],
+  ["--match-subtle", "--match-field", 4.5],
   // Outlines and press shadows must show on the page (themes with ink
   // outlines, i.e. that define --press-color), and so must the focus ring.
   ["--color-border-strong", "--color-bg", 3, "--press-color"],

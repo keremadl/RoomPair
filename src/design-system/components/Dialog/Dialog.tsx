@@ -129,7 +129,9 @@ export function Dialog({
         aria-modal="true"
         aria-label={title}
         className={cx(styles.dialog, styles[size], className)}
-        initial={{ y: 24, scale: 0.98 }}
+        // A full-screen dialog brings its own entrance (the match screen):
+        // it only fades in with the backdrop, so its field never shifts.
+        initial={size === "full" ? false : { y: 24, scale: 0.98 }}
         animate={{
           y: 0,
           scale: 1,
