@@ -217,7 +217,7 @@ export function motionTokens() {
     driftEm: number("--motion-distance-drift", 0.6),
     /** A photo print sliding in: where from (px) and how it settles. */
     printFrom: length("--motion-distance-print", 256),
-    print: spring("print", "480ms", 0.15),
+    print: spring("print", "640ms", 0.15),
     /** The next card waiting under the top one: its scale and drop in px. */
     deal: {
       scale: number("--motion-scale-deal", 0.94),

@@ -74,7 +74,7 @@ export function MatchScreen({
     second +
     Math.max(0, lines.bottom.length - 1) * tk.letter +
     tk.reveal * 0.4;
-  const after = prints + tk.print.duration * 0.6;
+  const after = prints + tk.print.duration * 0.45;
   const at = (i: number) => after + i * tk.letter;
 
   // Before the prints arrive the two lines sit together in the middle of the
