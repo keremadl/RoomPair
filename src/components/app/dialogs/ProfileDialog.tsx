@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   MessageCircle,
   MoreHorizontal,
+  UserMinus,
 } from "@/design-system/icons";
 import { Button, DetailHero, Dialog, IconButton } from "@/design-system";
 import {
@@ -24,6 +25,7 @@ export function ProfileDialog({
   onClose,
   onChat,
   onReport,
+  onUnmatch,
 }: {
   profile: Profile;
   match: MatchResult;
@@ -34,6 +36,8 @@ export function ProfileDialog({
   onClose: () => void;
   onChat: () => void;
   onReport: () => void;
+  /** Only for someone you are matched with: asks before ending the match. */
+  onUnmatch?: () => void;
 }) {
   const { t } = useI18n();
   const { Details } = discoverParts[defaultLanguage];
@@ -82,11 +86,29 @@ export function ProfileDialog({
         />
       </div>
       {/* Opened from their conversation: you are already talking. */}
-      {!inChat && (
+      {(!inChat || onUnmatch) && (
         <div className={d.footer}>
-          <Button leadingIcon={<MessageCircle />} onClick={onChat} fullWidth>
-            {t("Message")}
-          </Button>
+          <div className={d.footerActions}>
+            {!inChat && (
+              <Button
+                leadingIcon={<MessageCircle />}
+                onClick={onChat}
+                fullWidth
+              >
+                {t("Message")}
+              </Button>
+            )}
+            {onUnmatch && (
+              <Button
+                variant="secondary"
+                leadingIcon={<UserMinus />}
+                onClick={onUnmatch}
+                fullWidth
+              >
+                {t("Unmatch")}
+              </Button>
+            )}
+          </div>
         </div>
       )}
     </Dialog>

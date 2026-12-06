@@ -36,6 +36,21 @@ export const initialState: AppState = {
   reports: [],
   me: defaultMe,
 };
+/**
+ * The state after ending the match with `profileId`: their conversation is
+ * gone and your decision on them is a pass, so they stay out of Discover.
+ * The pass goes first in the list, out of reach of "Undo last swipe".
+ */
+export function withoutMatch(state: AppState, profileId: string): AppState {
+  return {
+    ...state,
+    chats: state.chats.filter((c) => c.profileId !== profileId),
+    decisions: [
+      { id: profileId, action: "pass" },
+      ...state.decisions.filter((d) => d.id !== profileId),
+    ],
+  };
+}
 export const STORAGE_KEY = "roompair-demo-v1";
 /** A copy of a save that could not be read, kept so it is not lost. */
 export const BACKUP_KEY = `${STORAGE_KEY}.unreadable`;

@@ -169,6 +169,47 @@ test("a new member sets up, uploads a photo, matches a demo member and keeps eve
   expect(errors).toEqual([]);
 });
 
+test("unmatching deletes the conversation on the server and keeps the person out of Discover", async ({
+  page,
+}) => {
+  await join(page, `Una${run}`);
+  await expect(card(page)).toHaveText(/^Ella/);
+  await page.keyboard.press("ArrowRight");
+  const match = page.getByRole("dialog", { name: "It’s a RoomPair!" });
+  await match
+    .getByRole("textbox", { name: "Say hi to Ella" })
+    .fill("Hello Ella, one question about the room");
+  await match.getByRole("button", { name: "Send", exact: true }).click();
+  const thread = page.getByRole("region", { name: "Ella" });
+  await expect(thread.getByText("one question about the room")).toBeVisible();
+
+  await thread.getByRole("button", { name: "Conversation options" }).click();
+  await page
+    .getByRole("dialog", { name: "Profile options" })
+    .getByRole("button", { name: "Unmatch" })
+    .click();
+  await page
+    .getByRole("dialog", { name: "Unmatch Ella?" })
+    .getByRole("button", { name: "Unmatch" })
+    .click();
+  await expect(page.getByRole("status")).toContainText("You unmatched Ella.");
+  await expect(page.getByText("one question about the room")).toHaveCount(0);
+
+  // The server agrees: nothing comes back after a reload, not even in Discover.
+  await page.reload();
+  await nav(page)
+    .getByRole("button", { name: /Messages/ })
+    .click();
+  await expect(page.getByRole("heading", { name: "Messages" })).toBeVisible();
+  await expect(page.getByText("one question about the room")).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Ella" })).toHaveCount(0);
+  await nav(page)
+    .getByRole("button", { name: /Discover/ })
+    .click();
+  await expect(card(page)).toBeVisible();
+  await expect(card(page)).not.toHaveText(/^Ella/);
+});
+
 test("two members like each other, exchange messages, and a block ends it for both", async ({
   browser,
 }) => {

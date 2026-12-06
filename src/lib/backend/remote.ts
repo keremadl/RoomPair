@@ -415,6 +415,21 @@ async function matchIdFor(
   return found[0].id;
 }
 
+/**
+ * Ends the match with `profileId` for both people. The database deletes the
+ * conversation and turns the caller's swipe into a pass (`public.unmatch`).
+ */
+export async function unmatch(
+  client: SupabaseClient,
+  userId: string,
+  profileId: string,
+  matchIds: Record<string, string>,
+): Promise<void> {
+  const match = await matchIdFor(client, userId, profileId, matchIds);
+  const { error } = await client.rpc("unmatch", { match });
+  if (error) throw new Error(error.message);
+}
+
 /** Sends one write. Authorization is decided by the database, not here. */
 export async function applyOperation(
   client: SupabaseClient,

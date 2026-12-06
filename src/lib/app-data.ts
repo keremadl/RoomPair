@@ -9,7 +9,12 @@ import {
   type SetStateAction,
 } from "react";
 import { profiles as demoProfiles } from "./data";
-import { initialState, useAppState, type AppState } from "./store";
+import {
+  initialState,
+  useAppState,
+  withoutMatch,
+  type AppState,
+} from "./store";
 import type { Profile } from "./types";
 import { getClient, isRemote } from "./backend/client";
 import { appDataFromSnapshot, type AppData } from "./backend/mapping";
@@ -21,6 +26,7 @@ import {
   loadSnapshot,
   photoUrls,
   reviewReport,
+  unmatch,
   type ReportRow,
 } from "./backend/remote";
 import { diffState, enqueue, type Operation } from "./backend/sync";
@@ -70,6 +76,11 @@ export interface AppDataSource {
   moderation: Moderation | null;
   /** Demo people answer with canned replies; real members answer for themselves. */
   simulatesReplies: boolean;
+  /**
+   * Ends the match with this person for both of you: the conversation is
+   * deleted and they stay out of your Discover. False if it failed.
+   */
+  unmatch: (profileId: string) => Promise<boolean>;
   reset: () => void;
 }
 
@@ -86,6 +97,10 @@ function useLocalData(): AppDataSource {
     account: null,
     moderation: null,
     simulatesReplies: true,
+    unmatch: async (profileId) => {
+      setState((st) => withoutMatch(st, profileId));
+      return true;
+    },
     reset,
   };
 }
@@ -273,6 +288,39 @@ function useRemoteData(): AppDataSource {
     };
   }, [client, user, refresh]);
 
+  // Not a queued edit: the member waits for the answer, and the server's
+  // unmatch does more than the swipe a diff would send (it also deletes a
+  // conversation that has messages).
+  const removeMatch = useCallback(
+    async (profileId: string) => {
+      const id = userId.current;
+      if (!id) return false;
+      // Let writes already on their way land first (a message just sent in
+      // this conversation would otherwise fail against a deleted match).
+      for (let i = 0; i < 100 && (sending.current || queue.current.length); i++)
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      try {
+        await unmatch(client, id, profileId, current.current.matchIds);
+      } catch {
+        return false;
+      }
+      if (userId.current !== id) return false;
+      const matchIds = { ...current.current.matchIds };
+      delete matchIds[profileId];
+      // Shown at once without sending anything: the server already agrees.
+      edits.current += 1;
+      current.current = {
+        ...current.current,
+        matchIds,
+        state: withoutMatch(current.current.state, profileId),
+      };
+      setData(current.current);
+      void refresh();
+      return true;
+    },
+    [client, refresh],
+  );
+
   const moderation = useMemo<Moderation | null>(
     () =>
       reports && {
@@ -346,6 +394,7 @@ function useRemoteData(): AppDataSource {
     account,
     moderation,
     simulatesReplies: false,
+    unmatch: removeMatch,
     reset: () => {},
   };
 }

@@ -37,6 +37,7 @@ import { ReportDialog } from "./dialogs/ReportDialog";
 import { BlockedDialog } from "./dialogs/BlockedDialog";
 import { DeleteAccountDialog } from "./dialogs/DeleteAccountDialog";
 import { ModerationDialog } from "./dialogs/ModerationDialog";
+import { UnmatchDialog } from "./dialogs/UnmatchDialog";
 import { Onboarding, type SetupQuestion } from "./Onboarding";
 import { Brand } from "./Brand";
 import { AuthScreen } from "./AuthScreen";
@@ -52,6 +53,7 @@ type Dialog =
   | "blocked"
   | "delete-account"
   | "moderation"
+  | "unmatch"
   | null;
 
 /**
@@ -103,6 +105,7 @@ function RoomPairApp() {
     account,
     moderation,
     simulatesReplies,
+    unmatch,
   } = useAppData();
   const profileMap = new Map(profiles.map((p) => [p.id, p]));
   // Conversations only ever point at people the member can see: saved demo
@@ -171,6 +174,13 @@ function RoomPairApp() {
   );
   const unread = state.chats.reduce((n, c) => n + c.unread, 0);
   const chat = state.chats.find((c) => c.id === activeChat) ?? state.chats[0];
+
+  // A conversation that disappeared (the other person unmatched or blocked
+  // you, seen on the next read) is not left open: back to the list.
+  if (activeChat && !state.chats.some((c) => c.id === activeChat)) {
+    setActiveChat(null);
+    setChatOpen(false);
+  }
 
   const notify = (text: string) => {
     setToast(text);
@@ -265,6 +275,18 @@ function RoomPairApp() {
     setDialog(null);
     setView("messages");
     window.scrollTo({ top: 0 });
+  }
+  /** Ends the match after the member confirmed; false keeps the dialog open. */
+  async function endMatch(person: Profile) {
+    const done = await unmatch(person.id);
+    if (!done) return false;
+    if (chat?.profileId === person.id) {
+      setActiveChat(null);
+      setChatOpen(false);
+    }
+    setDialog(null);
+    notify(t("You unmatched {name}.", { name: person.name }));
+    return true;
   }
   function decide(
     action: "like" | "pass",
@@ -829,6 +851,11 @@ function RoomPairApp() {
             onClose={() => setDialog(null)}
             onChat={() => openChat(detail)}
             onReport={() => setDialog("report")}
+            onUnmatch={
+              chatProfileIds.has(detail.id)
+                ? () => setDialog("unmatch")
+                : undefined
+            }
           />
         )}
         {dialog === "match" && detail && (
@@ -904,6 +931,11 @@ function RoomPairApp() {
             profile={detail}
             demo={!account}
             onClose={() => setDialog(null)}
+            onUnmatch={
+              chatProfileIds.has(detail.id)
+                ? () => setDialog("unmatch")
+                : undefined
+            }
             onReport={(reason) => {
               setState((st) => ({
                 ...st,
@@ -940,6 +972,14 @@ function RoomPairApp() {
               setDialog(null);
               notify(t("Profile blocked and conversation removed."));
             }}
+          />
+        )}
+        {dialog === "unmatch" && detail && (
+          <UnmatchDialog
+            key="unmatch"
+            name={detail.name}
+            onClose={() => setDialog(null)}
+            onUnmatch={() => endMatch(detail)}
           />
         )}
         {(onboarding !== false || mustOnboard) && (
