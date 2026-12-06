@@ -169,6 +169,28 @@ const luminance = (hex) => {
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
+/** `a` laid at `share` (0–1) over `b`, like color-mix(in srgb, a share, b). */
+const mixHex = (a, b, share) => {
+  const rgb = (hex) => {
+    if (!/^#[0-9a-f]{3,8}$/i.test(hex ?? ""))
+      throw new Error(`not a hex colour: ${hex}`);
+    const n = hex.replace("#", "");
+    const full =
+      n.length === 3 ? [...n].map((c) => c + c).join("") : n.slice(0, 6);
+    return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+  };
+  const [x, y] = [rgb(a), rgb(b)];
+  return (
+    "#" +
+    x
+      .map((c, i) =>
+        Math.round(c * share + y[i] * (1 - share))
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("")
+  );
+};
 const ratio = (a, b) => {
   const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (l1 + 0.05) / (l2 + 0.05);
@@ -220,6 +242,27 @@ for (const [label, tokens] of themes) {
       console.error(
         `✗ [${label}] Contrast ${fg} on ${bg}: ${r.toFixed(2)}:1 (needs ${min}:1)`,
       );
+    }
+  }
+  // The floating tab bar is translucent: its labels must stay readable over
+  // whatever scrolls under it, worst case pure black or pure white.
+  const opacity = parseFloat(tokens["--tabbar-surface-opacity"]) / 100;
+  if (opacity > 0 && tokens["--color-surface-raised"]) {
+    try {
+      const surface = resolve(tokens["--color-surface-raised"]);
+      const text = resolve(tokens["--color-text-muted"]);
+      for (const under of ["#000000", "#ffffff"]) {
+        const r = ratio(text, mixHex(surface, under, opacity));
+        if (r < 4.5) {
+          failed = true;
+          console.error(
+            `✗ [${label}] Tab bar label on --color-surface-raised at ${opacity * 100}% over ${under}: ${r.toFixed(2)}:1 (needs 4.5:1)`,
+          );
+        }
+      }
+    } catch (e) {
+      failed = true;
+      console.error(`✗ [${label}] tab bar surface: ${e.message}`);
     }
   }
 }

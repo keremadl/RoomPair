@@ -13,7 +13,14 @@ import {
   MessageCircle,
   Smile,
 } from "@/design-system/icons";
-import { Toast, TopBar } from "@/design-system";
+import { motion } from "motion/react";
+import {
+  TabBar,
+  Toast,
+  TopBar,
+  motionTokens,
+  springTransition,
+} from "@/design-system";
 import {
   defaultLanguage,
   directionFontVariables,
@@ -26,7 +33,8 @@ export type View = "discover" | "likes" | "messages" | "profile";
 
 /**
  * The app frame: the top bar (page title, or back + title on a sub-page,
- * and the page's icons), sidebar on wide screens, tab bar on phones.
+ * and the page's icons), sidebar on wide screens, the floating TabBar on
+ * phones.
  * The design language (Card) comes from data-direction; everything inside
  * reads its tokens.
  */
@@ -67,6 +75,8 @@ export function AppShell({
 }) {
   const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
+  // The highlight of the current page slides to the new one.
+  const slide = springTransition(motionTokens().settle);
   // The page around the shell (overscroll, native controls) follows too.
   useEffect(() => {
     const html = document.documentElement;
@@ -133,9 +143,22 @@ export function AppShell({
                 aria-current={view === id ? "page" : undefined}
                 onClick={() => onNavigate(id)}
               >
+                {view === id && (
+                  <motion.span
+                    layoutId="side-current"
+                    className={s.sidePill}
+                    transition={slide}
+                    aria-hidden="true"
+                  />
+                )}
                 <Icon aria-hidden="true" />
-                <span>{label}</span>
-                {!!count && <span className={s.count}>{count}</span>}
+                <span className={s.sideLabel}>{label}</span>
+                {!!count && (
+                  // Re-keyed by the number, so a new like bumps the badge.
+                  <span key={count} className={s.count}>
+                    {count}
+                  </span>
+                )}
               </button>
             ))}
           </nav>
@@ -149,27 +172,19 @@ export function AppShell({
         </main>
       </div>
 
-      <nav
-        aria-label={t("Mobile navigation")}
+      <TabBar
+        label={t("Mobile navigation")}
         className={s.tabbar}
-        hidden={focused || undefined}
-      >
-        {nav.map(({ id, label, icon: Icon, count }) => (
-          <button
-            key={id}
-            type="button"
-            className={s.tab}
-            aria-current={view === id ? "page" : undefined}
-            onClick={() => onNavigate(id)}
-          >
-            <span className={s.tabIcon}>
-              <Icon aria-hidden="true" />
-              {!!count && <span className={s.tabCount}>{count}</span>}
-            </span>
-            {label}
-          </button>
-        ))}
-      </nav>
+        items={nav.map(({ id, label, icon: Icon, count }) => ({
+          id,
+          label,
+          icon: <Icon aria-hidden="true" />,
+          count,
+        }))}
+        current={view}
+        onSelect={onNavigate}
+        hidden={focused}
+      />
       <Toast message={toast} />
     </div>
   );

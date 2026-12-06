@@ -6,22 +6,24 @@ Live reference: `/design-system?lang=card`. Discover screen in both layouts: `/d
 
 ## Principles
 
-|             |                                                                                         |
-| ----------- | --------------------------------------------------------------------------------------- |
-| **Layout**  | A card framed in its type colour; you-vs-them stats below and the room as an item card. |
-| **Type**    | Rubik: rounded and bold, yet readable at full size.                                     |
-| **Shape**   | Soft 3D: quiet outlines with a thicker bottom edge, pressable buttons, stat pips.       |
-| **Motion**  | Playful and bouncy; buttons sink when pressed.                                          |
-| **Details** | Fit is a % score; match reasons are completed quests, things to discuss are open ones.  |
+|             |                                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------- |
+| **Layout**  | A card framed in its type colour; you-vs-them stats below and the room as an item card.  |
+| **Type**    | Rubik: rounded and bold, yet readable at full size.                                      |
+| **Shape**   | Soft 3D: quiet outlines with a thicker bottom edge, pressable buttons, stat pips.        |
+| **Motion**  | Playful and bouncy, like a physical deck of cards: thrown, dealt, stamped; buttons sink. |
+| **Details** | Fit is a % score; match reasons are completed quests, things to discuss are open ones.   |
 
 ## Rules
 
 - The Discover swipe card (`DiscoverCard`, `swipe.module.css`) is a photo that fills the card. With several photos, thin bars sit at the top and a tap on the right or left half steps through them (room photos first for room seekers, then the person's); a drag still swipes. The first photo is the room when the viewer is looking for a room (rent at the top, host's face, name, fit and move-in at the bottom), the person when the viewer has a room (name, age, fit, budget). Details sit under the card, reached by scrolling; round icon buttons overlap the card's bottom edge.
 
+- The swipe card is the top of a deck: the next card waits underneath (`deck.next`) and is dealt up after a decision; a dragged card keeps its throw speed, a button or key throws it with a small lean back, the stamp presses on as it tilts, and the decision's round button kicks (the heart beats, the X shakes). Undo sinks the top card back and returns the last one from its side. Timing is in the motion tokens (see the design-system README).
 - The card front shows the person only: age, type, class, stats. Rent and dates are Home.
 - Under the card, each tab (Room, the person, Fit) is a column of `DetailSection`s from the design system, all the same shape: a small label with an icon, then one kind of content. Short facts are `FactChips`, who someone is goes in `FactRows`, an answer in their own words is a `PullQuote`, a description is plain text, and photos sit between sections as `DetailPhoto`. Do not nest boxes inside a section or invent a new shape for one tab.
 - A profile opened on its own (from a conversation or a like) starts with `DetailHero`: the photo, large, with the name and one line on it, and the options button on the photo. Opened from that person's conversation it has no Message button.
 - An open conversation on a phone is a focused page: the top bar shows the person (`TopBar` `person`: photo, name, fit and area; pressing it opens their profile) and the tab bar is hidden (`AppShell` `focused`). The time is shown once under a run of messages from one person, and a new day gets its own line.
+- On phones the tab bar (`TabBar`) is a soft-3D capsule floating above the bottom edge: a quiet `--soft-edge` outline and thick bottom edge over the palette's `--shadow-lg`, a translucent blurred surface, and the current tab as a tinted key with a primary edge (like a chosen chip) that slides with the `slide` spring. Icons lead; the labels stay, small. Its look is set by `--tabbar-border`, `--tabbar-shadow` and `--tabbar-pill-*` at the end of `theme.css`; sizes by the `--tabbar-*` tokens in `tokens.css`. Wide screens use the sidebar instead (from 980px).
 - "You vs them" lives in Fit only: matching things are green chips, differing ones amber.
 - Frame colour encodes type: `--type-host` (has a room), `--type-explorer` (looking together).
 - Soft 3D: outlines and the thick bottom edge of anything pressable use `--soft-edge`, a quiet tone mixed from the palette's ink and the page. Nothing is outlined in ink. In component and app styles write `var(--surface-border, …)` or `var(--control-border, …)`, never `--color-border-strong` directly.
@@ -46,15 +48,15 @@ Setup illustrations are stored as layers (`public/images/onboarding/<id>.{base,i
 
 ## Files
 
-| File                 | What                                                                                                                                                                                                           |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `theme.css`          | Semantic and component token values for `[data-direction="card"]`                                                                                                                                              |
-| `styles.module.css`  | Styles for the signature components and screen (tokens only)                                                                                                                                                   |
-| `components.tsx`     | Signature components                                                                                                                                                                                           |
-| `MatchScreen.tsx`    | Full-screen “Team up!” after a mutual like: two cards lock together, a heart and the stamp title pop, then a first message. Use inside `Dialog size="full"`. Styles in `match.module.css`.                     |
-| `DeckEnd.tsx`        | Where the swipe card was once the deck is empty: a dashed card slot with the last faces fanned like a hand of cards, real counts and the actions; undo keeps its round button. Styles in `deckend.module.css`. |
-| `DiscoverScreen.tsx` | The Discover screen, `layout="blocks" \| "tabs"`                                                                                                                                                               |
-| `index.ts`           | Public API: theme side effect, `DiscoverScreen`, signature components                                                                                                                                          |
+| File                 | What                                                                                                                                                                                                                                                                                                        |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `theme.css`          | Semantic and component token values for `[data-direction="card"]`                                                                                                                                                                                                                                           |
+| `styles.module.css`  | Styles for the signature components and screen (tokens only)                                                                                                                                                                                                                                                |
+| `components.tsx`     | Signature components                                                                                                                                                                                                                                                                                        |
+| `MatchScreen.tsx`    | Full-screen “Team up!” after a mutual like: two cards fly in and knock together; at the impact a heart pops with a confetti burst (with gravity) and a shock ring, the stamp title lands, then a first message. The heart keeps a slow beat. Use inside `Dialog size="full"`. Styles in `match.module.css`. |
+| `DeckEnd.tsx`        | Where the swipe card was once the deck is empty: a dashed card slot with the last faces fanned like a hand of cards (dealt in: they rise, then fan out), real counts and the actions; undo keeps its round button. Styles in `deckend.module.css`.                                                          |
+| `DiscoverScreen.tsx` | The Discover screen, `layout="blocks" \| "tabs"`                                                                                                                                                                                                                                                            |
+| `index.ts`           | Public API: theme side effect, `DiscoverScreen`, signature components                                                                                                                                                                                                                                       |
 
 ## Language tokens
 
