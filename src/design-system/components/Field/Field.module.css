@@ -44,6 +44,24 @@
   font: inherit;
   font-size: var(--text-md);
 }
+/*
+ * Browser autofill (Safari's yellow, Chrome's blue) paints its own background
+ * on the input. Cover it with an inset shadow in the field's own colour and
+ * keep our text colour, so a filled-in field looks like any other.
+ */
+.control input:-webkit-autofill,
+.control input:-webkit-autofill:hover {
+  -webkit-text-fill-color: var(--color-text);
+  caret-color: var(--color-text);
+  -webkit-box-shadow: 0 0 0 1000px var(--field-bg, var(--color-surface-raised))
+    inset;
+  box-shadow: 0 0 0 1000px var(--field-bg, var(--color-surface-raised)) inset;
+  transition: background-color 600000s 0s;
+}
+.control:focus-within input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--color-surface-raised) inset;
+  box-shadow: 0 0 0 1000px var(--color-surface-raised) inset;
+}
 .control input::placeholder,
 .control textarea::placeholder {
   color: var(--color-text-subtle);
