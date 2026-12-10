@@ -975,7 +975,9 @@ export function Onboarding({
   return (
     <Dialog
       title={t("ob.eyebrow")}
-      onClose={onClose}
+      // The full setup must be finished: no ×, and Escape or a backdrop
+      // click does nothing. Editing one answer can still be closed.
+      onClose={only ? onClose : () => {}}
       size="full"
       hideTitle
       hideClose
@@ -1009,13 +1011,17 @@ export function Onboarding({
               label={t("Setup progress")}
             />
           )}
-          <IconButton
-            type="button"
-            label={t("Close")}
-            icon={<X />}
-            variant="ghost"
-            onClick={onClose}
-          />
+          {only ? (
+            <IconButton
+              type="button"
+              label={t("Close")}
+              icon={<X />}
+              variant="ghost"
+              onClick={onClose}
+            />
+          ) : (
+            <span className={o.spacer} />
+          )}
         </header>
 
         <PageTransition
