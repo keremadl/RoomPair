@@ -6,7 +6,11 @@ import {
   palettes,
   type PaletteId,
 } from "@/design-system/languages/card/palettes";
-import type { Appearance, ThemeChoice } from "@/lib/appearance";
+import {
+  appearanceLocked,
+  type Appearance,
+  type ThemeChoice,
+} from "@/lib/appearance";
 import { useI18n } from "@/lib/i18n";
 import v from "./views.module.css";
 
@@ -46,37 +50,41 @@ export function SettingsView({
   const { t, locale, setLocale, locales, isLoading, error } = useI18n();
   return (
     <div className={v.subpage}>
-      <section className={v.panel}>
-        <ChoiceCards<ThemeChoice>
-          label={t("Theme")}
-          value={appearance.theme}
-          onChange={(theme) => onAppearance({ theme })}
-          options={[
-            {
-              value: "system",
-              title: t("System"),
-              hint: t("Follows your device."),
-              icon: <Contrast />,
-            },
-            { value: "light", title: t("Light"), icon: <Sun /> },
-            { value: "dark", title: t("Dark"), icon: <Moon /> },
-          ]}
-        />
-      </section>
-      <section className={v.panel}>
-        <ChoiceCards<PaletteId>
-          label={t("Colour palette")}
-          value={appearance.palette}
-          onChange={(palette) => onAppearance({ palette })}
-          columns={2}
-          options={palettes.map((p) => ({
-            value: p.id,
-            title: p.name,
-            hint: t(p.description),
-            icon: <Swatches colors={p.swatches.light} />,
-          }))}
-        />
-      </section>
+      {!appearanceLocked && (
+        <>
+          <section className={v.panel}>
+            <ChoiceCards<ThemeChoice>
+              label={t("Theme")}
+              value={appearance.theme}
+              onChange={(theme) => onAppearance({ theme })}
+              options={[
+                {
+                  value: "system",
+                  title: t("System"),
+                  hint: t("Follows your device."),
+                  icon: <Contrast />,
+                },
+                { value: "light", title: t("Light"), icon: <Sun /> },
+                { value: "dark", title: t("Dark"), icon: <Moon /> },
+              ]}
+            />
+          </section>
+          <section className={v.panel}>
+            <ChoiceCards<PaletteId>
+              label={t("Colour palette")}
+              value={appearance.palette}
+              onChange={(palette) => onAppearance({ palette })}
+              columns={2}
+              options={palettes.map((p) => ({
+                value: p.id,
+                title: p.name,
+                hint: t(p.description),
+                icon: <Swatches colors={p.swatches.light} />,
+              }))}
+            />
+          </section>
+        </>
+      )}
       <section className={v.panel}>
         <Select
           label={t("settings.language")}
