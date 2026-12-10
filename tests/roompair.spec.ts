@@ -589,10 +589,17 @@ test("closing one dialog into another leaves the page scrollable", async ({
   await openApp(page);
   await page.getByRole("button", { name: "Help" }).click();
   await page.getByRole("button", { name: "Set up my profile" }).click();
-  await expect(
-    page.getByRole("dialog", { name: "Your profile" }),
-  ).toBeVisible();
-  await page.keyboard.press("Escape");
+  const setup = page.getByRole("dialog", { name: "Your profile" });
+  await expect(setup).toBeVisible();
+  // The full setup closes only by finishing it.
+  for (let step = 0; step < 30; step++) {
+    const finish = setup.getByRole("button", { name: /Save and show people/ });
+    if (await finish.count()) {
+      await finish.click();
+      break;
+    }
+    await setup.getByRole("button", { name: "Continue" }).click();
+  }
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect
     .poll(() => page.evaluate(() => document.body.style.overflow))
@@ -629,6 +636,10 @@ test("an answer opened from Edit profile is saved on its own; full setup lands o
   await page.reload();
   await page.getByRole("button", { name: "Help" }).click();
   await page.getByRole("button", { name: "Set up my profile" }).click();
+  // The full setup has no way out but finishing it.
+  await expect(setup.getByRole("button", { name: "Close" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(setup).toBeVisible();
   for (let step = 0; step < 30; step++) {
     const finish = setup.getByRole("button", { name: /Save and show people/ });
     if (await finish.count()) {
