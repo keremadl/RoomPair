@@ -15,7 +15,21 @@ export type Appearance = { palette: PaletteId; theme: ThemeChoice };
  * The lab's reset clears keys starting with "roompair-"; this one uses a dot.
  */
 const KEY = "roompair.appearance";
-const fallback: Appearance = { palette: defaultPalette, theme: "system" };
+
+/**
+ * The look is locked to Courtyard in light mode: saved choices are ignored
+ * and Settings hides the theme and palette pickers. Set to null to unlock.
+ */
+export const LOCKED_APPEARANCE: Appearance | null = {
+  palette: "courtyard",
+  theme: "light",
+};
+export const appearanceLocked = LOCKED_APPEARANCE !== null;
+
+const fallback: Appearance = LOCKED_APPEARANCE ?? {
+  palette: defaultPalette,
+  theme: "system",
+};
 
 let cachedRaw: string | null | undefined;
 let cachedAppearance: Appearance = fallback;
@@ -39,6 +53,7 @@ function parseAppearance(raw: string | null): Appearance {
 }
 
 function getAppearance(): Appearance {
+  if (LOCKED_APPEARANCE) return LOCKED_APPEARANCE;
   try {
     const raw = localStorage.getItem(KEY);
     if (raw !== cachedRaw) {
@@ -94,6 +109,7 @@ export function useAppearance() {
         : "light"
       : appearance.theme;
   const update = (next: Partial<Appearance>) => {
+    if (LOCKED_APPEARANCE) return;
     const value: Appearance = { ...getAppearance(), ...next };
     const serialized = JSON.stringify(value);
     cachedRaw = serialized;
